@@ -11,12 +11,13 @@ No tiene servidores ni cuentas: los datos viven en el celular y funciona sin int
 - **Inventario**: existencias por calidad en Bodega, Morelos, Carrillo y Roble; en Roble, cuántas gorras están exhibidas de las que caben (5 por defecto, se cambia en Ajustes); mover gorras entre lugares, registrar compras (costo promedio) y corregir el conteo.
 - **Ventas**: historial por día con filtros de local y mes.
 - **Otros ingresos**: lo que vendes además de gorras. Escribes qué vendiste, cantidad, precio y costo de ese momento, y separas tú el Ahorro y la Inversión (la Ganancia es lo que sobra). Los productos que más vendes aparecen arriba y se llenan con lo de la última vez. El Panel los suma aparte y el CSV los incluye.
-- **Ajustes**: precios (normal, temporada alta, premium), montos del AGI, respaldo y restauración, exportar a CSV.
+- **Movimiento**: al cobrar, el ticket vuela al total, el número sube contando y sale una palomita; la gorra brinca al agregarla; al cambiar de local el color se funde y la cápsula se desliza; las ventas se deslizan a la izquierda para borrar; en el Panel los números cuentan y la dona se dibuja; metas de venta por día y por mes con confeti al llegar; los lugares de Roble caen al surtir; *Poco inventario* late despacio; en Otros ingresos la barra de AGI se reparte mientras escribes; *Cerrar el día* muestra un resumen para compartir; y el fondo de color se mueve muy despacio. Todo se apaga con *reducir movimiento* del celular.
+- **Ajustes**: metas de venta por día y por mes, precios (normal, temporada alta, premium), montos del AGI, respaldo y restauración, exportar a CSV.
 
 - **Resumen del mes**: en el Panel, *Compartir resumen del mes* genera una imagen (ingresos, margen, Ahorro/Ganancia/Inversión, y una tabla por tipo de venta para los locales juntos, Morelos, Carrillo y Roble). Se comparte por WhatsApp o se guarda en el celular, sin internet.
 - **Entrada**: al abrir la app, el logo aparece con un resorte y un brillo, y se puede saltar tocando la pantalla.
 
-Estilo **liquid glass** en claro y oscuro (*Ajustes > Apariencia*: automático, claro u oscuro): fondo con manchas de color, tarjetas de vidrio con reflejo, vidrio esmerilado (blur) en el encabezado, la barra de abajo y el ticket, iconos de gorra para cada tipo de venta y una burbuja animada que se desliza en la barra al cambiar de sección.
+Estilo **liquid glass**, siempre en modo claro (aunque el celular esté en oscuro): fondo con manchas de color, tarjetas de vidrio con reflejo, vidrio esmerilado (blur) en el encabezado, la barra de abajo y el ticket, iconos de gorra para cada tipo de venta y una burbuja animada que se desliza en la barra al cambiar de sección.
 
 Mantén presionado el ícono en el celular para entrar directo a *Vender*, *Panel* o *Inventario*.
 

@@ -8,10 +8,10 @@ const out = path.join(ROOT, 'tests', 'screens');
 fs.mkdirSync(out, { recursive: true });
 const { server, url } = await startServer();
 const browser = await chromium.launch();
-for (const scheme of ['light', 'dark']) {                                       // hoy.png, hoy-oscuro.png, ...
+for (const scheme of ['light']) {                                               // hoy.png, panel.png, ... (la app va siempre en claro)
   const { ctx, page } = await openApp(browser, url, { data: seedConVentas(), scheme });
   await page.evaluate(() => { cart('n1', 2); cart('n2', 1); cart('p', 1); });    // un ticket con los tres tipos
-  for (const t of ['hoy', 'panel', 'stock', 'ventas', 'ajustes']) {
+  for (const t of ['hoy', 'panel', 'stock', 'ventas', 'otros', 'ajustes']) {
     await page.evaluate(x => go(x), t);
     await page.waitForTimeout(600);
     const nombre = scheme === 'dark' ? `${t}-oscuro` : t;
