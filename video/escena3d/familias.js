@@ -1284,17 +1284,17 @@ const SCENES = {
     if (t < tr - 0.3) { famB.forEach((b, i) => { P(b, t, tf - 0.3 + i * 0.12, 0.25); A(b, -0.9 + i * 0.6, 0.18, 0.3); });
       if (t > ta - 0.3) { bud(you, 0, -0.6, 0.38, T, { look: [0, 0.4], mood: 'smile' }); you.position.y += 1.2; treeLines.forEach((l, i) => { l.visible = true; A(l, -0.6 + i * 0.6, 1.0, -0.1); }); }
       return shot('f2', 7.2, 1.2); }
-    wheelOn(t, T, -1, 0, 1.3, 0.8, tr - 0.3);
+    wheelOn(t, T, -1, 0, 1.25, 0.7, tr - 0.3);
     if (t > to - 0.3) { P(tag83, t, to - 0.3, 0.7); A(tag83, 0.95, 2.1, 0.3); }
     if (t > tc - 0.3) famTags.forEach((g, i) => { P(g, t, tc - 0.3 + i * 0.1, 0.75); A(g, i % 2 ? 0.75 : -0.75, i < 2 ? 0.55 : 2.15, 0.5); });
     return shot('f2', 7.4, 1.3);
   },
   floral(t, d, cue, T) { const tr = cue.rosa ?? d * 0.3, tp = cue.populares ?? d * 0.75; ped(DUO2); wheelOn(t, T, 0, 0, 1.75, 0.55);
-    ingRow(t, [rosaF, jazF, jaz2], tr - 0.3); if (t > tp - 0.3) setHearts(t, DUO2.clone().add(V(0.8, 1.0, 0.5)), tp - 0.3, 3, 0.3); return shot('f3', 7.2, 1.2); },
+    ingRow(t, [rosaF, jazF, jaz2], Math.min(tr - 0.3, 0.2)); if (t > tp - 0.3) setHearts(t, DUO2.clone().add(V(0.8, 1.0, 0.5)), tp - 0.3, 3, 0.3); return shot('f3', 7.2, 1.2); },
   ambar(t, d, cue, T) {
     const tv = cue.vainilla ?? d * 0.2, tg = cue.gourmand ?? d * 0.6, tc = cue.caramelo ?? d * 0.8;
     ped(DUO2); wheelOn(t, T, 1, 0, 1.75, 0.55);
-    if (t < tg - 0.3) { ingRow(t, [vainF, cinnF[0], ambF], tv - 0.3); cinnF[0].rotation.z = 1.2; return shot('f4', 7.2, 1.2); }
+    if (t < tg - 0.3) { ingRow(t, [vainF, cinnF[0], ambF], Math.min(tv - 0.3, 0.2)); cinnF[0].rotation.z = 1.2; return shot('f4', 7.2, 1.2); }
     P(cookie4, t, tg - 0.3, 0.8); A(cookie4, -0.7, 0.4, 0.5); cookie4.rotation.y = T * 0.5;
     if (t > tc - 0.3) { P(chocoF, t, tc - 0.3, 0.9); A(chocoF, 0, 0.3, 0.5); chocoF.rotation.y = 0.4; beanF.forEach((b, i) => { P(b, t, tc + i * 0.1, 0.9); A(b, 0.55 + i * 0.2, 0.35, 0.5 + (i % 2) * 0.15); }); }
     bud(you, 0.8, -0.3, 0.38, T, { look: [-0.5, -0.2], rotY: -0.4, mood: 'o', mouthOpen: 0.8, eye: 1.2 });
@@ -1303,7 +1303,7 @@ const SCENES = {
   madera(t, d, cue, T) {
     const tc = cue.cedro ?? d * 0.2, th = cue.hombre ?? d * 0.6, tm = cue.mujeres ?? d * 0.85;
     ped(DUO2); wheelOn(t, T, 2, 0, 1.75, 0.55);
-    if (t < th - 0.3) { ingRow(t, [cedarF, sandF, vetF], tc - 0.3, 0.3, 0.6); return shot('f5', 7.2, 1.2); }
+    if (t < th - 0.3) { ingRow(t, [cedarF, sandF, vetF], Math.min(tc - 0.3, 0.2), 0.3, 0.6); return shot('f5', 7.2, 1.2); }
     P(famB[2], t, th - 0.3, 0.32); A(famB[2], 0, 0.18, 0.2); spin(famB[2], T);
     bud(you, -0.75, 0.3, 0.42, T, { look: [0.6, 0.2], rotY: 0.4, mood: 'smile' });
     if (t > tm - 0.3) bud(pal, 0.75, 0.3, 0.42, T, { look: [-0.6, 0.2], rotY: -0.4, mood: 'smile', hop: hopF(T, 3, 0.08) });
@@ -1312,15 +1312,15 @@ const SCENES = {
   fresco(t, d, cue, T) {
     const tc = cue.citricos ?? d * 0.3, tb = cue.banado ?? d * 0.8;
     ped(DUO2); wheelOn(t, T, 3, 0, 1.75, 0.55);
-    if (t < tb - 0.3) { ingRow(t, [limF, bergF, lavF], tc - 0.3); waveF.forEach((w, i) => { P(w, t, tc + 0.3 + i * 0.1, 0.6); A(w, -0.6 + i * 0.6, 0.18, -0.3); w.position.y += 0.05 * Math.sin(T * 3 + i); }); return shot('f6', 7.2, 1.2); }
-    bud(you, 0, 0.3, 0.5, T, { look: [0, 0.3], mood: 'smile', eye: 0.8, blink: 0.6 }); sweat.forEach((s, i) => { s.visible = i < 4; const a = (T * 1.2 + i / 4) % 1; A(s, -0.4 + i * 0.25, 1.3 - a * 0.6, 0.5); });
+    if (t < tb - 0.3) { ingRow(t, [limF, bergF, lavF], Math.min(tc - 0.3, 0.2)); waveF.forEach((w, i) => { P(w, t, tc + 0.3 + i * 0.1, 0.6); A(w, -0.6 + i * 0.6, 0.18, -0.3); w.position.y += 0.05 * Math.sin(T * 3 + i); }); return shot('f6', 7.2, 1.2); }
+    bud(you, 0, 0.3, 0.42, T, { look: [0, 0.3], mood: 'smile', eye: 0.8, blink: 0.6 }); sweat.forEach((s, i) => { s.visible = i < 4; const a = (T * 1.2 + i / 4) % 1; A(s, -0.4 + i * 0.25, 1.3 - a * 0.6, 0.5); });
     return shot('f6', 7.0, 1.1);
   },
   curiosos(t, d, cue, T) {
     const th = cue.helecho ?? d * 0.3, tn = cue.nohuelen ?? d * 0.5, tc = cue.chipre ?? d * 0.7, ti = cue.isla ?? d * 0.9;
     if (t < th) { ped(DUO2); bud(you, 0, 0.3, 0.5, T, { look: [0, 0.4], mood: 'o', mouthOpen: 0.5 }); qMark.visible = true; qMark.scale.setScalar(0.35); A(qMark, 0.6, 1.6, 0.3); return shot('f7', 7.0, 1.2); }
     ped(DUO2); ped(DUO3, true);
-    fernF.visible = true; fernF.scale.setScalar(0.9); A(fernF, -0.3, 0.18, 0); fernF.rotation.y = 0.3 * Math.sin(T);
+    fernF.visible = true; fernF.scale.setScalar(0.65); A(fernF, -0.3, 0.18, 0); fernF.rotation.y = 0.3 * Math.sin(T);
     if (t > tn - 0.3) { qMark.visible = true; qMark.scale.setScalar(0.3); A(qMark, 0.55, 0.9, 0.3); qMark.rotation.y = 0.3 * Math.sin(T * 3); }
     if (t > tc - 0.3) { P(island4, t, tc - 0.3, 0.6); A(island4, -0.3, 0.2, 0, DUO3); P(tag1917, t, tc, 0.6); A(tag1917, 0.75, 0.9, 0.3, DUO3); }
     return splitShot('f7', 'f6', 6.8, 0.8);
