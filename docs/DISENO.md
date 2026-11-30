@@ -27,9 +27,9 @@ Todo está en `style.css`; los valores de abajo son los mismos que las variables
 
 Superficies: `--glass-fill` (tarjetas: degradado de blanco al 64 % arriba a la izquierda, 20 % al centro y 36 % abajo, como si le diera la luz), `--glass-hi` (blanco al 76 %, para botones y campos), `--soft` (fondos de medidores), `--line` (separadores).
 
-## Tema oscuro
+## Tema oscuro (apagado)
 
-En *Ajustes > Apariencia* se elige **Automático** (el del celular, opción de fábrica), **Claro** u **Oscuro**. El tema se guarda con los demás ajustes (entra en el respaldo) y `index.html` lo aplica antes de pintar, así no parpadea en blanco.
+Por decisión del dueño, la app va **siempre en modo claro**, aunque el celular esté en oscuro, y *Ajustes > Apariencia* ya no existe. Las variables del tema oscuro siguen en `style.css` por si se quiere volver a activar (bastaría con que `applyTheme()` vuelva a poner `data-theme="dark"`); hoy no se usan.
 
 Es el mismo diseño con otras variables (`html[data-theme="dark"]` en `style.css`): fondo `#0e0d13`, texto `#f4f2f9`, cristal ahumado (blanco al 15 → 4 %), manchas de color al 55 %, botones sólidos en blanco con texto negro.
 
@@ -110,4 +110,4 @@ Para empezar uno desde cero:
 
 ## Revisión visual automática
 
-`npm run capturas` guarda una foto de cada pantalla con datos de ejemplo, en claro y en oscuro (`hoy.png`, `hoy-oscuro.png`, ...), y `npm test` comprueba que no haya errores, que nada se salga de la pantalla en 360, 390 y 412 px (también en oscuro), que el tema siga al celular y que *Apariencia* se guarde, que los precios y el AGI sean correctos y que la app abra sin internet.
+`npm run capturas` guarda una foto de cada pantalla con datos de ejemplo (`hoy.png`, `panel.png`, ...), y `npm test` comprueba que no haya errores, que nada se salga de la pantalla en 360, 390 y 412 px, que la app quede en claro aunque el celular esté en oscuro, que los precios y el AGI sean correctos y que la app abra sin internet.

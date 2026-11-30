@@ -21,7 +21,6 @@ const KEYK = { n1: 'one', n2: 'two', p: 'prem' };   // apartado de la pantalla H
 const DEFAULTS = {
   settings: {
     season: 'normal',          // 'normal' | 'alta'
-    theme: 'auto',             // 'auto' (el del celular) | 'light' | 'dark'
     low: 5,                    // aviso de inventario bajo (total por calidad)
     cap: { R: 5 },             // espacio para exhibir gorras (Roble es chico)
     meta: { dia: 0, mes: 0 },  // metas de venta en pesos (0 = sin meta)
@@ -766,13 +765,6 @@ function ajustes() {
   const gN = p.normal.one - st.agi.normal.A - st.agi.normal.I;
   const gP = p.premium - st.agi.premium.A - st.agi.premium.I;
   return `
-    <section class="list"><h2>Apariencia</h2>
-      <div class="pills" role="group" aria-label="Tema">
-        ${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([v, l]) =>
-          `<button class="${st.theme === v ? 'on' : ''}" onclick="setTheme('${v}')">${l}</button>`).join('')}
-      </div>
-      <p class="sub">Automático usa el modo claro u oscuro de tu celular.</p>
-    </section>
     <section class="list"><h2>Precios de venta</h2>
       <div class="grid2">
         <div><label>Normal: 1 gorra</label><input id="n1" type="number" inputmode="decimal" value="${p.normal.one}"></div>
@@ -817,15 +809,11 @@ const VIEWS = { hoy, panel, stock, ventas, otros, ajustes };
 
 /* ---------- acciones: ticket y venta ---------- */
 function setSeason(v) { S.settings.season = v; save(); render(); }
-// Tema: 'auto' sigue al celular. index.html ya lo aplica antes de pintar; aquí se mantiene al día.
-const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+// La app va siempre en modo claro, aunque el celular esté en oscuro.
 function applyTheme() {
-  const t = S.settings.theme, dark = t === 'dark' || (t !== 'light' && darkMQ.matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#0e0d13' : '#ffffff';
+  document.documentElement.dataset.theme = 'light';
+  document.querySelector('meta[name="theme-color"]').content = '#ffffff';
 }
-darkMQ.addEventListener('change', applyTheme);
-function setTheme(v) { S.settings.theme = v; save(); render(); }
 function setLoc(l) {
   if (l === saleLoc) return;
   const prev = saleLoc; saleLoc = l; cart1 = cart2 = cartP = 0;

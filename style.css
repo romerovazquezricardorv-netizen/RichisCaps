@@ -3,8 +3,8 @@
    Base: fondo con manchas de color (durazno, rosa, menta, lila, limón)
    y, encima, superficies de cristal: translúcidas, con un reflejo en
    diagonal, borde de luz arriba y a los lados. Sin azul.
-   El tema oscuro solo cambia las variables (html[data-theme="dark"]);
-   app.js decide el tema: automático (el del celular), claro u oscuro.
+   La app va siempre en claro. Las variables del tema oscuro
+   (html[data-theme="dark"]) se quedan sin usar por si se reactiva.
    Hay blur de verdad solo donde algo pasa por debajo: encabezado, barra
    de abajo, ticket y avisos. El resto es vidrio sin blur para cuidar la batería.
    ========================================================= */
@@ -46,7 +46,7 @@
   --dur-press:140ms; --dur-ui:220ms;
   interpolate-size:allow-keywords;
 }
-/* tema oscuro: cristal ahumado sobre manchas de color más profundas */
+/* tema oscuro (apagado: app.js siempre pone data-theme="light") */
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#0e0d13; --paper:#18171f; --ink:#f4f2f9; --muted:#a8a6b3;
