@@ -42,6 +42,7 @@ const DEFAULTS = {
   costs: { normal: 28, premium: 60 },   // costo promedio por gorra
   sales: [],   // {id,tk,date,loc,kind,k,n,pm,qty,total,A,G,I,cost,season}  kind: one|two|prem · k: cuántas de ese tipo
   buys: [],    // {id,date,type,qty,unitCost,prevCost}
+  otros: [],   // otros ingresos: {id,date,name,qty,price,cost,total,costT,A,G,I}  price y cost son por pieza
   meta: { lastBackup: null }
 };
 
@@ -150,7 +151,7 @@ function agg(keyFn) {
 }
 
 /* ---------- estado de pantalla ---------- */
-const TITLES = { hoy: 'Hoy', panel: 'Panel', stock: 'Inventario', ventas: 'Ventas', ajustes: 'Ajustes' };
+const TITLES = { hoy: 'Hoy', panel: 'Panel', stock: 'Inventario', ventas: 'Ventas', otros: 'Otros ingresos', ajustes: 'Ajustes' };
 let tab = 'hoy', saleLoc = 'M', saleDate = null;     // saleDate null = hoy
 let cart1 = 0, cart2 = 0, cartP = 0;                 // ticket en curso: gorras $89, promos de 2, premium
 let pmo = null;                                      // mes que muestra el panel (null = el mes actual)
@@ -158,9 +159,10 @@ let hist = { loc: 'all', month: 'all', limit: 30 };  // ventas
 const curDate = () => saleDate || todayStr();
 
 /* Barra de abajo: una burbuja de cristal (.lens) se desliza hasta la sección elegida */
-const TAB_ORDER = ['hoy', 'panel', 'stock', 'ventas', 'ajustes'];
+const TAB_ORDER = ['hoy', 'panel', 'stock', 'ventas', 'otros', 'ajustes'];
 const nav = $('nav'), lens = document.createElement('span');
 lens.className = 'lens'; lens.setAttribute('aria-hidden', 'true'); nav.prepend(lens);
+nav.style.setProperty('--n', TAB_ORDER.length);
 
 function go(t) {
   const prev = tab, changed = t !== tab;
@@ -383,6 +385,15 @@ function chartMonths(sel) {                 // últimos 6 meses; el elegido va e
     `<small>${MES[+k.slice(5) - 1]}</small></button>`).join('') + `</div>`;
 }
 
+function otrosMes(mo) {                    // panel: otros ingresos del mes (aparte de las gorras)
+  const l = S.otros.filter(o => monthKey(o.date) === mo);
+  if (!l.length) return '';
+  const o = sum(l.map(x => ({ ...x, cost: x.costT })));
+  return `<section class="list scope"><div class="sch"><h2>Otros ingresos</h2><span class="amt num">${money(o.total)}</span></div>
+    <p class="scs">${l.length} ${plural(l.length, 'venta', 'ventas')} · ganancia bruta ${money(o.total - o.cost)}</p>
+    ${chips(o)}<button class="ghost wide" onclick="go('otros')">Ver otros ingresos</button></section>`;
+}
+
 function panel() {
   const now = monthKey(todayStr()), mo = curMo();
   const firstSale = S.sales.reduce((m, s) => monthKey(s.date) < m ? monthKey(s.date) : m, now);
@@ -437,6 +448,8 @@ function panel() {
       <div class="kv"><span>Costo de las gorras vendidas</span><b class="num">${money(o.cost)}</b></div>
       <div class="kv total"><span>Margen bruto${o.total ? ` (${Math.round(mp / o.total * 100)}%)` : ''}</span><b class="num">${money(mp)}</b></div>
     </section>
+
+    ${otrosMes(mo)}
 
     ${scope('all', 'AGI por tipo de venta', list, false)}
     ${STORES.map(l => scope(l, LOC[l], list.filter(s => s.loc === l), true)).join('')}
@@ -547,6 +560,117 @@ function ventas() {
 }
 
 /* =========================================================
+   PANTALLA: OTROS INGRESOS
+   Lo que vendes además de gorras: escribes qué fue, la cantidad,
+   el precio y el costo de ese momento, y separas tú el AGI.
+   (Cuando haya costos fijos para lo que más se repite, se llenan solos.)
+   ========================================================= */
+let otro = { name: '', qty: '1', price: '', cost: '', A: '', I: '' };   // lo que vas escribiendo
+const oNum = v => Math.max(0, parseFloat(v) || 0);
+function otroCalc() {
+  const qty = Math.max(1, Math.floor(oNum(otro.qty))), total = qty * oNum(otro.price), costT = qty * oNum(otro.cost);
+  const A = oNum(otro.A), I = oNum(otro.I);
+  return { qty, total, costT, A, I, G: total - A - I };
+}
+function frecuentes() {                     // lo que más vendes, con lo último que usaste para cada uno
+  const m = {};
+  S.otros.forEach(o => {
+    const k = o.name.trim().toLowerCase(), x = m[k] || (m[k] = { name: o.name, n: 0, qty: 0, total: 0, last: o });
+    x.n++; x.qty += o.qty; x.total += o.total; if ((o.date + o.id) >= (x.last.date + x.last.id)) { x.last = o; x.name = o.name; }
+  });
+  return Object.values(m).sort((a, b) => b.n - a.n || b.total - a.total);
+}
+function otroRes() {                        // total, costo y reparto mientras escribes
+  const c = otroCalc(), over = c.G < 0;
+  return `<div class="kv"><span>Total de la venta</span><b class="num">${money(c.total)}</b></div>
+    <div class="kv"><span>Costo</span><b class="num">${money(c.costT)}</b></div>
+    <div class="kv total"><span>Ganancia bruta</span><b class="num">${money(c.total - c.costT)}</b></div>
+    <div class="chips ochips">
+      <div class="cA"><small>Ahorro</small><b class="num">${money(c.A)}</b></div>
+      <div class="cG ${over ? 'neg' : ''}"><small>Ganancia</small><b class="num">${money(c.G)}</b></div>
+      <div class="cI"><small>Inversión</small><b class="num">${money(c.I)}</b></div></div>
+    ${over ? '<p class="sub warn">Ahorro + Inversión pasan del total de la venta.</p>' : ''}`;
+}
+function setOtro(k, v) { otro[k] = v; const r = $('#oRes'); if (r) r.innerHTML = otroRes(); }
+function usarOtro(i) {                      // toca un producto frecuente: se llena con lo de la última vez (por 1 pieza)
+  const f = frecuentes()[i]; if (!f) return;
+  const l = f.last, q = l.qty || 1;
+  otro = { name: f.name, qty: '1', price: String(l.price), cost: String(l.cost || ''), A: String(Math.round(l.A / q * 100) / 100), I: String(Math.round(l.I / q * 100) / 100) };
+  render(); $('#oQty').focus();
+}
+function otros() {
+  const d = curDate(), mo = monthKey(d), top = frecuentes();
+  const dia = S.otros.filter(o => o.date === d).sort((a, b) => b.id.localeCompare(a.id));
+  const mes = S.otros.filter(o => monthKey(o.date) === mo), m = sum(mes.map(o => ({ ...o, cost: o.costT })));
+  const inp = (id, k, lab, ph, mode = 'decimal') => `<div><label for="${id}">${lab}</label>
+    <input id="${id}" type="number" inputmode="${mode}" min="0" placeholder="${ph}" value="${esc(otro[k])}" oninput="setOtro('${k}',this.value)"></div>`;
+  const rows = dia.length ? dia.map(o => `
+    <div class="srow"><span class="tile sm t-otro" aria-hidden="true">${OTRO_IC}</span>
+      <div><b>${o.qty > 1 ? o.qty + ' × ' : ''}${esc(o.name)}</b><small>${money(o.price)} c/u${o.cost ? ' · costo ' + money(o.cost) : ''} · ${agiLine(o)}</small></div>
+      <span class="amt num">${money(o.total)}</span>
+      <button class="x" aria-label="Borrar venta" onclick="delOtro('${o.id}')">✕</button></div>`).join('')
+    : '<p class="empty">Aún no registras otros ingresos este día.</p>';
+  return `
+    ${saleDate ? `<div class="alert red"><b>Estás registrando el ${dateLabel(saleDate)}.</b>
+      <button class="ghost" onclick="setDate('')">Volver a hoy</button></div>` : ''}
+    <section class="sheet otro">
+      <h2 class="ask">¿Qué vendiste?</h2>
+      ${top.length ? `<p class="sub">Lo que más vendes (tócalo para llenarlo):</p>
+        <div class="frec">${top.slice(0, 8).map((f, i) => `<button onclick="usarOtro(${i})">${esc(f.name)}</button>`).join('')}</div>` : ''}
+      <label for="oName">Producto</label>
+      <input id="oName" type="text" autocomplete="off" list="oList" placeholder="Escribe lo que vendiste" value="${esc(otro.name)}" oninput="setOtro('name',this.value)">
+      <datalist id="oList">${top.map(f => `<option value="${esc(f.name)}">`).join('')}</datalist>
+      <div class="grid2">
+        ${inp('oQty', 'qty', 'Cantidad', '1', 'numeric')}
+        ${inp('oPrice', 'price', 'Precio de venta (c/u)', '$0')}
+      </div>
+      ${inp('oCost', 'cost', 'Costo (c/u) · por ahora lo escribes tú', '$0')}
+      <h3 class="agih">Separar en AGI</h3>
+      <p class="sub">Escribe cuánto va a Ahorro y a Inversión; la Ganancia es lo que sobra del total.</p>
+      <div class="grid2">
+        ${inp('oA', 'A', 'Ahorro', '$0')}
+        ${inp('oI', 'I', 'Inversión', '$0')}
+      </div>
+      <div id="oRes">${otroRes()}</div>
+      <button class="primary" onclick="registrarOtro()">Registrar venta</button>
+    </section>
+
+    <section class="list"><h2>Registrado ${saleDate ? 'el ' + dateLabel(saleDate) : 'hoy'}</h2>${rows}</section>
+
+    <section class="list"><h2>${monthLong(mo)}</h2>
+      <div class="kv"><span>Ingresos (${mes.length} ${plural(mes.length, 'venta', 'ventas')})</span><b class="num">${money(m.total)}</b></div>
+      <div class="kv"><span>Costo</span><b class="num">${money(m.cost)}</b></div>
+      <div class="kv total"><span>Ganancia bruta</span><b class="num">${money(m.total - m.cost)}</b></div>
+      ${chips(m)}
+    </section>
+
+    ${top.length ? `<section class="list"><h2>Lo que más vendes</h2>${top.slice(0, 10).map(f => `
+      <div class="srow"><div><b>${esc(f.name)}</b><small>${f.n} ${plural(f.n, 'venta', 'ventas')} · ${f.qty} ${plural(f.qty, 'pieza', 'piezas')}</small></div>
+        <span class="amt num">${money(f.total)}</span></div>`).join('')}</section>` : ''}
+
+    ${acc('Registrar de otro día', `<input type="date" value="${curDate()}" max="${todayStr()}" onchange="setDate(this.value)">`)}`;
+}
+const OTRO_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
+
+function registrarOtro() {
+  const name = otro.name.trim(), c = otroCalc();
+  if (!name) { toast('Escribe qué vendiste'); return $('#oName').focus(); }
+  if (oNum(otro.price) <= 0) { toast('Escribe el precio de venta'); return $('#oPrice').focus(); }
+  if (c.G < 0) return toast('Ahorro + Inversión no puede pasar del total');
+  const o = { id: uid(), date: curDate(), name, qty: c.qty, price: oNum(otro.price), cost: oNum(otro.cost),
+    total: c.total, costT: c.costT, A: c.A, G: c.G, I: c.I };
+  S.otros.push(o);
+  otro = { name: '', qty: '1', price: '', cost: '', A: '', I: '' };
+  save(); render(); buzz(18);
+  toast(`Registrado ${money(o.total)} · ${name}`, { label: 'Deshacer', fn: `delOtro('${o.id}', true)` });
+}
+function delOtro(id, sin) {
+  if (!sin && !confirm('¿Borrar esta venta?')) return;
+  S.otros = S.otros.filter(o => o.id !== id); save(); render();
+  if (sin) toast('Venta deshecha');
+}
+
+/* =========================================================
    PANTALLA: AJUSTES
    ========================================================= */
 function ajustes() {
@@ -596,7 +720,7 @@ function ajustes() {
     </section>`;
 }
 
-const VIEWS = { hoy, panel, stock, ventas, ajustes };
+const VIEWS = { hoy, panel, stock, ventas, otros, ajustes };
 
 /* ---------- acciones: ticket y venta ---------- */
 function setSeason(v) { S.settings.season = v; save(); render(); }
@@ -737,11 +861,12 @@ function exportData() {
   if (tab === 'panel') render();
 }
 function exportCSV() {
-  if (!S.sales.length) return toast('Aún no hay ventas');
+  if (!S.sales.length && !S.otros.length) return toast('Aún no hay ventas');
   const KN = { one: 'Gorra', two: 'Promo 2 gorras', prem: 'Premium' };
   const rows = [['Fecha', 'Local', 'Tipo', 'Ventas', 'Gorras', 'Total', 'Ahorro', 'Ganancia', 'Inversion', 'Costo']];
   [...S.sales].sort((a, b) => (a.date + a.id).localeCompare(b.date + b.id)).forEach(s =>
     rows.push([s.date, LOC[s.loc] || s.loc, KN[s.kind] || '', s.k || '', s.qty, s.total, s.A, s.G, s.I, s.cost || 0]));
+  S.otros.forEach(o => rows.push([o.date, 'Otros', '"' + o.name.replace(/"/g, '""') + '"', o.qty, 0, o.total, o.A, o.G, o.I, o.costT]));
   download(new Blob(['﻿' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8' }), `gorv-ventas-${todayStr()}.csv`);
 }
 

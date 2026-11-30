@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { startServer, openApp, readData, seed, seedConVentas, venta, ymd } from './helpers.mjs';
 
-const TABS = ['hoy', 'panel', 'stock', 'ventas', 'ajustes'];
+const TABS = ['hoy', 'panel', 'stock', 'ventas', 'otros', 'ajustes'];
 const { server, url } = await startServer();
 const browser = await chromium.launch();
 let fails = 0;
@@ -187,6 +187,74 @@ await prueba('Roble: avisa antes de pasar el espacio y deja cancelar', async () 
   await ctx.close();
   assert.ok(aviso.includes('caben 5'), aviso);
   assert.deepEqual(r, [0, 20]);                                // al cancelar no se mueve nada
+});
+
+/* ---------- Otros ingresos: lo que se vende además de gorras ---------- */
+
+const llenarOtro = async (page, v) => {
+  for (const [id, x] of Object.entries(v)) await page.fill('#' + id, String(x));
+};
+
+await prueba('otros ingresos: escribir qué se vendió, precio, costo y AGI; la Ganancia es lo que sobra', async () => {
+  const { ctx, page, errors } = await openApp(browser, url);
+  await page.click('nav button[data-t="otros"]');
+  const pregunta = await page.textContent('h2.ask');
+  await llenarOtro(page, { oName: 'Llavero', oQty: 3, oPrice: 50, oCost: 20, oA: 30, oI: 45 });
+  const vivo = await page.textContent('#oRes .cG b');
+  await page.click('text=Registrar venta');
+  const d = await readData(page);
+  const fila = await page.textContent('.list .srow');
+  const limpio = await page.inputValue('#oName');
+  await ctx.close();
+  assert.equal(pregunta.trim(), '¿Qué vendiste?');
+  assert.equal(dinero(vivo), 75);                              // 150 − 30 − 45
+  const o = d.otros[0];
+  assert.deepEqual([o.name, o.qty, o.price, o.cost, o.total, o.costT, o.A, o.G, o.I], ['Llavero', 3, 50, 20, 150, 60, 30, 75, 45]);
+  assert.ok(fila.includes('3 × Llavero'), fila);
+  assert.equal(limpio, '');
+  assert.deepEqual(d.sales, []);                               // no se mezcla con las gorras
+  assert.deepEqual(errors, []);
+});
+
+await prueba('otros ingresos: pide producto y precio, y no deja que A + I pasen del total', async () => {
+  const { ctx, page } = await openApp(browser, url);
+  await page.evaluate(() => go('otros'));
+  await page.click('text=Registrar venta');
+  const t1 = await page.textContent('#toast');
+  await llenarOtro(page, { oName: 'Funda' });
+  await page.click('text=Registrar venta');
+  const t2 = await page.textContent('#toast');
+  await llenarOtro(page, { oPrice: 100, oA: 80, oI: 40 });
+  const aviso = await page.isVisible('#oRes .warn');
+  await page.click('text=Registrar venta');
+  const d = await readData(page);
+  await ctx.close();
+  assert.ok(t1.includes('qué vendiste'), t1);
+  assert.ok(t2.includes('precio'), t2);
+  assert.ok(aviso);
+  assert.deepEqual(d.otros || [], []);
+});
+
+await prueba('otros ingresos: lo más vendido aparece arriba y se llena al tocarlo; el panel lo suma aparte', async () => {
+  const data = seed(), h = ymd(new Date());
+  data.otros = [
+    { id: 'o1', date: h, name: 'Llavero', qty: 2, price: 50, cost: 20, total: 100, costT: 40, A: 20, G: 50, I: 30 },
+    { id: 'o2', date: h, name: 'Llavero', qty: 1, price: 55, cost: 20, total: 55, costT: 20, A: 10, G: 30, I: 15 },
+    { id: 'o3', date: h, name: 'Gorra bordada', qty: 1, price: 250, cost: 120, total: 250, costT: 120, A: 50, G: 150, I: 50 }];
+  const { ctx, page, errors } = await openApp(browser, url, { data });
+  await page.evaluate(() => go('otros'));
+  const frec = await page.locator('.frec button').allTextContents();
+  await page.click('.frec button >> nth=0');
+  const lleno = [await page.inputValue('#oName'), await page.inputValue('#oQty'), await page.inputValue('#oPrice'), await page.inputValue('#oCost'), await page.inputValue('#oA'), await page.inputValue('#oI')];
+  await page.evaluate(() => go('panel'));
+  const panelOtros = dinero(await page.textContent('.scope:has(h2:text-is("Otros ingresos")) .amt'));
+  const heroGorras = dinero(await page.textContent('.hero.dark .big'));
+  await ctx.close();
+  assert.deepEqual(frec, ['Llavero', 'Gorra bordada']);
+  assert.deepEqual(lleno, ['Llavero', '1', '55', '20', '10', '15']);  // lo de la última vez, por 1 pieza
+  assert.equal(panelOtros, 405);
+  assert.equal(heroGorras, 0);                                 // los ingresos de gorras no cambian
+  assert.deepEqual(errors, []);
 });
 
 /* ---------- 2 y 3. Panel: solo meses, AGI por tipo y por local ---------- */
