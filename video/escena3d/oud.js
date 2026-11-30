@@ -1291,11 +1291,11 @@ const SCENES = {
   hongo(t, d, cue, T) {
     const th = cue.hongo ?? d * 0.3, tr = cue.resina ?? d * 0.6, tm = cue.madera ?? d * 0.85;
     ped(DUO2);
-    tree4.visible = true; tree4.scale.setScalar(0.85); A(tree4, 0, 0.18, -0.1); tree4.rotation.y = 0;
+    tree4.visible = true; tree4.scale.setScalar(0.68); A(tree4, 0, 0.18, -0.1); tree4.rotation.y = 0;
     tree4.userData.wound.scale.setScalar(1.3);
     if (t > th - 0.3) shrooms.forEach((m, i) => { P(m, t, th - 0.3 + i * 0.15, 0.9); A(m, -0.45 + i * 0.35, 0.18, 0.45 - (i % 2) * 0.1); });
     const k = easeOut(prog(t, tr - 0.3, tm + 0.6)); tree4.userData.resin.visible = t > tr - 0.3; tree4.userData.resin.scale.set(1 + k * 1.6, 1 + k * 3.5, 0.5);
-    return shot('u3', 6.8, 1.1);
+    return shot('u3', 7.2, 1.1);
   },
   raro(t, d, cue, T) {
     const tp = cue.pocos ?? d * 0.45, tn = cue.nada ?? d * 0.85;
@@ -1303,10 +1303,10 @@ const SCENES = {
       if (t < tp - 0.3) { ped(DUO2); plantation.forEach((p, i) => { P(p, t, 0.1 + i * 0.06, 0.3); A(p, -1.0 + (i % 3) * 1.0, 0.18, -0.4 + Math.floor(i / 3) * 0.7); p.userData.resin.visible = i === 4; p.userData.resin.scale.set(2, 3, 0.5); });
         return shot('u2', 7.4, 1.0); }
       ped(DUO2); ped(DUO3, true);
-      tree4.visible = true; tree4.scale.setScalar(0.6); A(tree4, 0, 0.18, 0); tree4.userData.resin.visible = true; tree4.userData.resin.scale.set(2.6, 4.5, 0.5); setPuffs(smokeU, T, DUO2.clone().add(V(0, 0.6, 0.4)), 0.3, 0.6, 0.4, 5);
+      tree4.visible = true; tree4.scale.setScalar(0.48); A(tree4, 0, 0.18, 0); tree4.userData.resin.visible = true; tree4.userData.resin.scale.set(2.6, 4.5, 0.5); setPuffs(smokeU, T, DUO2.clone().add(V(0, 0.6, 0.4)), 0.3, 0.6, 0.4, 5);
       smokeU.forEach(p => p.material.color.setHex(0xd8a878));
-      treeB.visible = true; treeB.scale.setScalar(0.6); A(treeB, 0, 0.18, 0, DUO3); treeB.userData.resin.visible = false; treeB.userData.wound.visible = false;
-      return splitShot('u3', 'u2', 6.8, 0.9);
+      treeB.visible = true; treeB.scale.setScalar(0.48); A(treeB, 0, 0.18, 0, DUO3); treeB.userData.resin.visible = false; treeB.userData.wound.visible = false;
+      return splitShot('u3', 'u2', 7.4, 0.8);
     }
     ped(DUO2); treeB.visible = true; treeB.scale.setScalar(0.75); A(treeB, -0.3, 0.18, 0); treeB.userData.resin.visible = false; treeB.userData.wound.visible = false;
     bud(you, 0.75, 0.5, 0.4, T, { look: [-0.6, 0.3], rotY: -0.5, mood: 'frown', brow: 0.5 }); you.userData.nose.visible = true;
@@ -1346,7 +1346,7 @@ const SCENES = {
   sintetico(t, d, cue, T) {
     const tc = cue.caja ?? d * 0.3, tl = cue.laboratorio ?? d * 0.55, tca = cue.carisimo ?? d * 0.85;
     ped(DUO2);
-    P(oudBox, t, tc - 0.4, 0.6); A(oudBox, -0.55, 0.18, 0); oudBox.rotation.y = 0.3;
+    P(oudBox, t, 0.05, 0.6); A(oudBox, -0.55, 0.18, 0); oudBox.rotation.y = 0.3;
     if (t > tl - 0.3) { P(labF, t, tl - 0.3, 1.0); A(labF, 0.45, 0.18, 0.3); P(tagCaja, t, tl - 0.2, 0.75); A(tagCaja, 0.4, 1.7, 0.3); }
     if (t > tca - 0.3) { P(vial, t, tca - 0.3, 1.2); A(vial, 1.0, 0.18, 0.6); setSparks(T, DUO2.clone().add(V(1.0, 0.2, 0.6)), 0.3, 0.8, 0xffd23a, 0.6); }
     return shot('u8', 7.2, 1.1);

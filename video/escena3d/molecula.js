@@ -1297,7 +1297,7 @@ const SCENES = {
     bud(pal, -0.4, 0.2, 0.48, T, { look: [0.6, 0.2], rotY: 0.4, mood: 'frown', brow: 0.6 }, DUO3); pal.userData.nose.visible = true;
     setPuffs(isoP2, T, DUO3.clone().add(V(0.6, 0.4, 0.2)), 0.4, 0.9, 0.3, 7);
     qMark.visible = true; qMark.scale.setScalar(0.3); A(qMark, 0.4, 1.3, 0.3, DUO3); qMark.rotation.y = 0.3 * Math.sin(T * 3);
-    return splitShot('q5', 'q1', 6.8, 0.9);
+    return splitShot('q5', 'q1', 7.4, 0.8);
   },
   efecto(t, d, cue, T) {
     const tdj = cue.dejan ?? d * 0.2, tn = cue.notan ?? d * 0.35, ta = cue.acostumbra ?? d * 0.55, tc = cue.casa ?? d * 0.72, ti = cue.invisible ?? d * 0.9;

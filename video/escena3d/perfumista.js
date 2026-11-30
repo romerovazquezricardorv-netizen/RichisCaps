@@ -1259,7 +1259,7 @@ const briefT = cartel(['FRESCO • JOVEN', 'VERANO'], 1.4, 0.8);
 const racers = [0xff9ad0, 0x7ad0ff, 0x9ae08a].map((c, i) => bottleG(c, ['A', 'B', 'C'][i]));
 const finish = add(grp(...Array.from({ length: 8 }, (_, i) => mesh(new THREE.BoxGeometry(0.3, 0.05, 0.3), i % 2 ? 0x111111 : 0xffffff, -1.05 + i * 0.3, 0.02, 0))));
 const tagNez = bigT('LE NEZ', 0xffc83a, 0.4);
-const coat = add(grp(mesh(new THREE.CylinderGeometry(0.75, 0.85, 1.0, 20, 1, true), 0xffffff, 0, 0.75, 0, { side: THREE.DoubleSide })));
+const coat = add(grp(mesh(new THREE.CylinderGeometry(0.76, 0.86, 0.7, 20, 1, true), 0xffffff, 0, 0.6, 0, { side: THREE.DoubleSide })));
 const vials = Array.from({ length: 12 }, (_, i) => add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.25, 8), [0xff9ad0, 0xffd23a, 0x7ad0ff, 0x9ae08a, 0xc89aff, 0xff8a5a][i % 6])));
 const book4 = add(grp(mesh(new THREE.BoxGeometry(0.9, 0.16, 0.65), 0x3a6aff, 0, 0.08, 0), mesh(new THREE.BoxGeometry(0.85, 0.12, 0.6), 0xfff8e8, 0.03, 0.08, 0)));
 const blindP = add(mesh(new THREE.BoxGeometry(1.0, 0.18, 0.5), 0x1a1a1a));
@@ -1273,7 +1273,7 @@ const SCENES = {
     if (t < tn - 0.12) { ped(DUO2); ped(DUO3, true);
       desB.visible = true; desB.scale.setScalar(0.38); A(desB, 0, 0.18, 0); spin(desB, T);
       labs[0].visible = true; labs[0].scale.setScalar(0.5); A(labs[0], -0.4, 0.18, -0.2, DUO3); qMark.visible = true; qMark.scale.setScalar(0.3); A(qMark, 0.5, 0.9, 0.3, DUO3); qMark.rotation.y = 0.3 * Math.sin(T * 3);
-      return splitShot('p1', 'p2', 6.8, 0.9); }
+      return splitShot('p1', 'p2', 7.4, 0.8); }
     ped(DUO2);
     desB.visible = true; desB.scale.setScalar(0.32); A(desB, -0.6, 0.18, 0.3);
     bud(pal, 0.55, 0.0, 0.5, T, { look: [-0.6, 0.2], rotY: -0.4, mood: 'smile', armL: 1.0 }); coatOn(pal, 0.5); pal.userData.nose.visible = true;
@@ -1282,7 +1282,7 @@ const SCENES = {
   casas(t, d, cue, T) {
     const te = cue.empresas ?? d * 0.2, tc = cue.casas ?? d * 0.5, t4 = cue.cuatro ?? d * 0.8;
     ped(DUO2);
-    labs.forEach((l, i) => { const show = i === 0 || t > t4 - 0.3; if (!show) return; P(l, t, i === 0 ? te - 0.3 : t4 - 0.3 + i * 0.12, 0.5); A(l, -1.05 + i * 0.7, 0.18, -0.2); });
+    labs.forEach((l, i) => { const show = i === 0 || t > t4 - 0.3; if (!show) return; P(l, t, i === 0 ? 0.05 : t4 - 0.3 + i * 0.12, 0.5); A(l, -1.05 + i * 0.7, 0.18, -0.2); });
     if (t > tc - 0.3 && t < t4 - 0.3) { desB.visible = true; desB.scale.setScalar(0.3); A(desB, 0.6, 0.18, 0.5); spin(desB, T); }
     return shot('p3', 7.4, 1.2);
   },
@@ -1327,7 +1327,7 @@ const SCENES = {
     const tp = cue.pruebas ?? d * 0.2, ti = cue.idea ?? d * 0.7;
     ped(DUO2);
     if (t < ti - 0.4) { stripsP.forEach((s, i) => { P(s, t, tp - 0.3 + i * 0.08, 0.5); A(s, -1.0 + (i % 7) * 0.33, 0.18, 0.4 - Math.floor(i / 7) * 0.6); s.rotation.z = 0.1 * Math.sin(T * 2 + i); });
-      const k = Math.min(3, Math.floor(clamp((t - tp + 0.3) / (ti - tp)) * 4)); showOne(counter, k, 0, 1.95, 0.3, 1); return shot('p8', 7.4, 1.2); }
+      const k = Math.min(3, Math.floor(clamp((t - tp + 0.3) / (ti - tp)) * 4)); showOne(counter, k, 0, 1.7, 0.3, 0.9); return shot('p8', 7.4, 1.2); }
     P(calendarP, t, ti - 0.4, 0.8); A(calendarP, -0.5, 0.18, 0); P(tagAnios, t, ti - 0.2, 0.75); A(tagAnios, 0.5, 1.6, 0.3);
     P(desB, t, ti, 0.3); A(desB, 0.6, 0.18, 0.5); spin(desB, T);
     return shot('p8', 7.0, 1.1);
