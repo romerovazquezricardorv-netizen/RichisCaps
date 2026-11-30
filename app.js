@@ -24,6 +24,7 @@ const DEFAULTS = {
     low: 5,                    // aviso de inventario bajo (total por calidad)
     cap: { R: 5 },             // espacio para exhibir gorras (Roble es chico)
     meta: { dia: 0, mes: 0 },  // metas de venta en pesos (0 = sin meta)
+    otrosAgi: { A: 56, I: 34 }, // otros ingresos: % del total a Ahorro e Inversión (como la gorra de $89: 50 y 30)
     prices: {
       normal: { one: 89, two: 170 },
       alta:   { one: 95, two: 180 },
@@ -183,6 +184,7 @@ function render() {
   $('#subtitle').textContent = longDate(todayStr());
   $('#view').innerHTML = VIEWS[tab]();
   if (fxNums) { fxNums = false; contarTodo($('#view')); }
+  if (tab === 'otros') { autoNota(); pintaBarra(); }
   renderTicket();
   updateNet();
 }
@@ -645,7 +647,8 @@ function ventas() {
    el precio y el costo de ese momento, y separas tú el AGI.
    (Cuando haya costos fijos para lo que más se repite, se llenan solos.)
    ========================================================= */
-let otro = { name: '', qty: '1', price: '', cost: '', A: '', I: '' };   // lo que vas escribiendo
+const otroVacio = () => ({ name: '', qty: '1', price: '', cost: '', A: '', I: '', auto: true });
+let otro = otroVacio();                      // lo que vas escribiendo; auto = el AGI se calcula solo
 const oNum = v => Math.max(0, parseFloat(v) || 0);
 function otroCalc() {
   const qty = Math.max(1, Math.floor(oNum(otro.qty))), total = qty * oNum(otro.price), costT = qty * oNum(otro.cost);
@@ -671,7 +674,27 @@ function otroRes() {                        // total, costo y reparto mientras e
       <div class="cI"><small>Inversión</small><b class="num">${money(c.I)}</b></div></div>
     ${over ? '<p class="sub warn">Ahorro + Inversión pasan del total de la venta.</p>' : ''}`;
 }
-function setOtro(k, v) { otro[k] = v; const r = $('#oRes'); if (r) r.innerHTML = otroRes(); pintaBarra(); }
+function autoAgi() {                       // reparte el total con los % de Ajustes; la Ganancia es lo que sobra
+  if (!otro.auto) return;
+  const pc = S.settings.otrosAgi, total = Math.max(1, Math.floor(oNum(otro.qty))) * oNum(otro.price);
+  otro.A = total ? String(Math.round(total * pc.A / 100)) : '';
+  otro.I = total ? String(Math.round(total * pc.I / 100)) : '';
+  const a = $('#oA'), i = $('#oI'); if (a) a.value = otro.A; if (i) i.value = otro.I;
+}
+function setOtro(k, v) {
+  otro[k] = v;
+  if (k === 'A' || k === 'I') otro.auto = false;            // lo cambiaste a mano: ya no se recalcula
+  if (k === 'qty' || k === 'price') autoAgi();
+  const r = $('#oRes'); if (r) r.innerHTML = otroRes(); pintaBarra(); autoNota();
+}
+function autoNota() {
+  const n = $('#oAuto'); if (!n) return;
+  const pc = S.settings.otrosAgi;
+  n.innerHTML = otro.auto
+    ? `Se calcula solo: ${pc.A} % a Ahorro y ${pc.I} % a Inversión del total; la Ganancia es lo que sobra. Puedes cambiarlo a mano.`
+    : `Lo cambiaste a mano. <button class="link" onclick="recalcAgi()">Calcular automático</button>`;
+}
+function recalcAgi() { otro.auto = true; autoAgi(); setOtro('qty', otro.qty); }
 function pintaBarra() {                     // barra de tres colores que se reparte mientras escribes
   const b = $('#oBar'); if (!b) return;
   const c = otroCalc(), t = Math.max(c.A + Math.max(0, c.G) + c.I, 1);
@@ -682,8 +705,8 @@ function pintaBarra() {                     // barra de tres colores que se repa
 function usarOtro(i) {                      // toca un producto frecuente: se llena con lo de la última vez (por 1 pieza)
   const f = frecuentes()[i]; if (!f) return;
   const l = f.last, q = l.qty || 1;
-  otro = { name: f.name, qty: '1', price: String(l.price), cost: String(l.cost || ''), A: String(Math.round(l.A / q * 100) / 100), I: String(Math.round(l.I / q * 100) / 100) };
-  render(); $('#oQty').focus();
+  otro = { ...otroVacio(), name: f.name, price: String(l.price), cost: String(l.cost || '') };
+  autoAgi(); render(); $('#oQty').focus();
 }
 function otros() {
   const d = curDate(), mo = monthKey(d), top = frecuentes();
@@ -712,7 +735,7 @@ function otros() {
       </div>
       ${inp('oCost', 'cost', 'Costo (c/u) · por ahora lo escribes tú', '$0')}
       <h3 class="agih">Separar en AGI</h3>
-      <p class="sub">Escribe cuánto va a Ahorro y a Inversión; la Ganancia es lo que sobra del total.</p>
+      <p class="sub" id="oAuto"></p>
       <div class="grid2">
         ${inp('oA', 'A', 'Ahorro', '$0')}
         ${inp('oI', 'I', 'Inversión', '$0')}
@@ -747,7 +770,7 @@ function registrarOtro() {
   const o = { id: uid(), date: curDate(), name, qty: c.qty, price: oNum(otro.price), cost: oNum(otro.cost),
     total: c.total, costT: c.costT, A: c.A, G: c.G, I: c.I };
   S.otros.push(o);
-  otro = { name: '', qty: '1', price: '', cost: '', A: '', I: '' };
+  otro = otroVacio();
   save(); render(); buzz(18);
   toast(`Registrado ${money(o.total)} · ${name}`, { label: 'Deshacer', fn: `delOtro('${o.id}', true)` });
 }
@@ -792,6 +815,11 @@ function ajustes() {
         <div><label>Meta de venta por mes ($)</label><input id="metaM" type="number" inputmode="numeric" placeholder="Sin meta" value="${st.meta.mes || ''}"></div>
       </div>
       <p class="sub">La meta del día cuenta las gorras de los tres locales; la del mes también suma Otros ingresos. Déjala vacía para no usarla.</p>
+      <div class="grid2">
+        <div><label>Otros ingresos: % a Ahorro</label><input id="oPA" type="number" inputmode="decimal" value="${st.otrosAgi.A}"></div>
+        <div><label>Otros ingresos: % a Inversión</label><input id="oPI" type="number" inputmode="decimal" value="${st.otrosAgi.I}"></div>
+      </div>
+      <p class="sub">Con esto se reparte solo el AGI de cada venta en Otros ingresos; la Ganancia es el resto (hoy ${Math.max(0, 100 - st.otrosAgi.A - st.otrosAgi.I)} %).</p>
       <button class="primary" onclick="saveSettings()">Guardar ajustes</button>
     </section>
     <section class="list"><h2>Tus datos</h2>
@@ -954,6 +982,7 @@ function saveSettings() {
   if (num('#n1') <= 0 || num('#n2') <= 0 || num('#a1') <= 0 || num('#a2') <= 0 || num('#pp') <= 0) return toast('Los precios deben ser mayores a 0');
   if (num('#nA') + num('#nI') > num('#n1') || num('#pA') + num('#pI') > num('#pp'))
     return toast('Ahorro + Inversión no puede pasar del precio de 1 gorra');
+  if (num('#oPA') < 0 || num('#oPI') < 0 || num('#oPA') + num('#oPI') > 100) return toast('En Otros ingresos, Ahorro + Inversión no puede pasar de 100 %');
   st.prices.normal = { one: num('#n1'), two: num('#n2') };
   st.prices.alta = { one: num('#a1'), two: num('#a2') };
   st.prices.premium = num('#pp');
@@ -962,6 +991,7 @@ function saveSettings() {
   st.low = Math.max(0, Math.floor(num('#low')));
   st.cap.R = Math.max(1, Math.floor(num('#capR')) || 1);
   st.meta = { dia: Math.max(0, Math.floor(num('#metaD'))), mes: Math.max(0, Math.floor(num('#metaM'))) };
+  st.otrosAgi = { A: num('#oPA'), I: num('#oPI') };
   save(); toast('Ajustes guardados'); render();
 }
 

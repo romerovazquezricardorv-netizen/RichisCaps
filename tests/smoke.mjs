@@ -216,6 +216,49 @@ await prueba('otros ingresos: escribir qué se vendió, precio, costo y AGI; la 
   assert.deepEqual(errors, []);
 });
 
+await prueba('otros ingresos: el AGI se calcula solo con el monto, se puede cambiar a mano y volver al automático', async () => {
+  const { ctx, page, errors } = await openApp(browser, url);
+  await page.evaluate(() => go('otros'));
+  await page.fill('#oName', 'Cartera');
+  await page.fill('#oPrice', '200');
+  const auto1 = [await page.inputValue('#oA'), await page.inputValue('#oI'), dinero(await page.textContent('#oRes .cG b'))];
+  await page.fill('#oQty', '2');                               // al cambiar la cantidad se recalcula
+  const auto2 = [await page.inputValue('#oA'), await page.inputValue('#oI')];
+  await page.fill('#oA', '100');                               // a mano
+  await page.fill('#oPrice', '300');                           // ya no lo pisa
+  const mano = [await page.inputValue('#oA'), await page.inputValue('#oI')];
+  await page.click('#oAuto button');                           // "Calcular automático"
+  const otraVez = [await page.inputValue('#oA'), await page.inputValue('#oI')];
+  await page.click('text=Registrar venta');
+  const o = (await readData(page)).otros[0];
+  await ctx.close();
+  assert.deepEqual(auto1, ['112', '68', 20]);                  // 56 % y 34 % de $200; Ganancia $20
+  assert.deepEqual(auto2, ['224', '136']);                     // de $400
+  assert.deepEqual(mano, ['100', '136']);
+  assert.deepEqual(otraVez, ['336', '204']);                   // de $600
+  assert.deepEqual([o.total, o.A, o.G, o.I], [600, 336, 60, 204]);
+  assert.deepEqual(errors, []);
+});
+
+await prueba('Ajustes: los % del AGI automático de Otros ingresos se guardan y se usan', async () => {
+  const { ctx, page } = await openApp(browser, url);
+  await page.evaluate(() => go('ajustes'));
+  await page.fill('#oPA', '40'); await page.fill('#oPI', '50');
+  await page.click('text=Guardar ajustes');
+  await page.evaluate(() => go('otros'));
+  await page.fill('#oPrice', '100');
+  const r = [await page.inputValue('#oA'), await page.inputValue('#oI')];
+  await page.evaluate(() => go('ajustes'));
+  await page.fill('#oPA', '70'); await page.fill('#oPI', '40');
+  await page.click('text=Guardar ajustes');
+  const aviso = await page.textContent('#toast');
+  const d = await readData(page);
+  await ctx.close();
+  assert.deepEqual(r, ['40', '50']);
+  assert.ok(aviso.includes('100 %'), aviso);
+  assert.deepEqual(d.settings.otrosAgi, { A: 40, I: 50 });
+});
+
 await prueba('otros ingresos: pide producto y precio, y no deja que A + I pasen del total', async () => {
   const { ctx, page } = await openApp(browser, url);
   await page.evaluate(() => go('otros'));
@@ -251,7 +294,7 @@ await prueba('otros ingresos: lo más vendido aparece arriba y se llena al tocar
   const heroGorras = dinero(await page.textContent('.hero.dark .big'));
   await ctx.close();
   assert.deepEqual(frec, ['Llavero', 'Gorra bordada']);
-  assert.deepEqual(lleno, ['Llavero', '1', '55', '20', '10', '15']);  // lo de la última vez, por 1 pieza
+  assert.deepEqual(lleno, ['Llavero', '1', '55', '20', '31', '19']);  // precio y costo de la última vez; AGI automático (56 % y 34 % de $55)
   assert.equal(panelOtros, 405);
   assert.equal(heroGorras, 0);                                 // los ingresos de gorras no cambian
   assert.deepEqual(errors, []);
