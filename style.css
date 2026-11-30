@@ -332,7 +332,7 @@ nav{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-b
   display:flex;padding:6px;border-radius:32px;overflow:hidden;
   background:var(--bar);-webkit-backdrop-filter:blur(28px) saturate(2);backdrop-filter:blur(28px) saturate(2);
   border:1px solid var(--edge);box-shadow:var(--spec),0 14px 34px rgba(60,40,100,.20),0 2px 6px rgba(60,40,100,.08)}
-nav .lens{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 5);border-radius:26px;pointer-events:none;will-change:transform;
+nav .lens{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / var(--n,5));border-radius:26px;pointer-events:none;will-change:transform;
   background:var(--lens);
   box-shadow:var(--spec),var(--fringe),0 6px 16px rgba(60,40,100,.20),0 1px 2px rgba(60,40,100,.12);
   transform:translateX(calc(var(--i,0) * 100%))}
@@ -340,7 +340,7 @@ nav.anim .lens{transition:transform .52s var(--spring)}
 nav .lens.move{animation:squish .52s cubic-bezier(.3,.9,.4,1)}
 @keyframes squish{0%{scale:1 1}30%{scale:1.22 .92}100%{scale:1 1}}
 nav button{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;
-  border:0;background:none;color:var(--muted);font-size:11px;font-weight:700;border-radius:26px}
+  border:0;background:none;color:var(--muted);font-size:10.5px;font-weight:700;border-radius:26px;min-width:0;letter-spacing:-.01em;white-space:nowrap}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
   transition:transform .4s var(--spring)}
 nav button.on{color:var(--ink)}
@@ -449,3 +449,16 @@ nav button:active{transform:scale(.93)}
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   button:active{transform:none!important}
 }
+
+/* ---------- otros ingresos ---------- */
+.sheet.otro{padding-bottom:6px}
+.frec{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.frec button{border:1px solid var(--edge);background:var(--glass-hi);color:var(--ink);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;box-shadow:var(--spec)}
+h3.agih{margin:18px 0 0;font-size:16px}
+#oRes{margin-top:12px}
+#oRes .ochips{margin-top:10px}
+.chips .cG.neg b{color:#d92d20}
+.sub.warn{color:#d92d20;font-weight:700}
+.tile.t-otro{display:grid;place-items:center;background:linear-gradient(160deg,#e6f6ef,#c7ecdb);color:#0d7a4d}
+.tile.t-otro svg{width:58%;height:58%}
+button.ghost.wide{width:100%;margin-top:10px}

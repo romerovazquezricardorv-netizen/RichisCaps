@@ -10,6 +10,7 @@ No tiene servidores ni cuentas: los datos viven en el celular y funciona sin int
 - **Panel**: solo por meses (flechas para cambiar de mes). Ingresos y margen del mes, y el AGI (Ahorro, Ganancia, Inversión) de cada tipo de venta: en total y por separado en Morelos, Carrillo y Roble. Gráfica de los últimos 6 meses.
 - **Inventario**: existencias por calidad en Bodega, Morelos, Carrillo y Roble; en Roble, cuántas gorras están exhibidas de las que caben (5 por defecto, se cambia en Ajustes); mover gorras entre lugares, registrar compras (costo promedio) y corregir el conteo.
 - **Ventas**: historial por día con filtros de local y mes.
+- **Otros ingresos**: lo que vendes además de gorras. Escribes qué vendiste, cantidad, precio y costo de ese momento, y separas tú el Ahorro y la Inversión (la Ganancia es lo que sobra). Los productos que más vendes aparecen arriba y se llenan con lo de la última vez. El Panel los suma aparte y el CSV los incluye.
 - **Ajustes**: precios (normal, temporada alta, premium), montos del AGI, respaldo y restauración, exportar a CSV.
 
 - **Resumen del mes**: en el Panel, *Compartir resumen del mes* genera una imagen (ingresos, margen, Ahorro/Ganancia/Inversión, y una tabla por tipo de venta para los locales juntos, Morelos, Carrillo y Roble). Se comparte por WhatsApp o se guarda en el celular, sin internet.
