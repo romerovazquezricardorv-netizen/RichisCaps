@@ -24,6 +24,7 @@ const DEFAULTS = {
     theme: 'auto',             // 'auto' (el del celular) | 'light' | 'dark'
     low: 5,                    // aviso de inventario bajo (total por calidad)
     cap: { R: 5 },             // espacio para exhibir gorras (Roble es chico)
+    meta: { dia: 0, mes: 0 },  // metas de venta en pesos (0 = sin meta)
     prices: {
       normal: { one: 89, two: 170 },
       alta:   { one: 95, two: 180 },
@@ -166,7 +167,7 @@ nav.style.setProperty('--n', TAB_ORDER.length);
 
 function go(t) {
   const prev = tab, changed = t !== tab;
-  tab = t; render(); window.scrollTo(0, 0);
+  tab = t; fxNums = changed && t === 'panel'; render(); window.scrollTo(0, 0);
   if (changed) {
     const v = $('#view');              // la pantalla entra desde el lado hacia el que te mueves
     v.style.setProperty('--dx', (TAB_ORDER.indexOf(t) > TAB_ORDER.indexOf(prev) ? 26 : -26) + 'px');
@@ -182,12 +183,77 @@ function render() {
   $('#title').textContent = TITLES[tab];
   $('#subtitle').textContent = longDate(todayStr());
   $('#view').innerHTML = VIEWS[tab]();
+  if (fxNums) { fxNums = false; contarTodo($('#view')); }
   renderTicket();
   updateNet();
 }
 function updateNet() {
   const n = $('#netBadge');
   if (n) n.hidden = navigator.onLine !== false;
+}
+
+/* ---------- movimiento: utilidades ----------
+   Todo se apaga con "reducir movimiento". Los números que cuentan tampoco corren
+   en pruebas automáticas (navigator.webdriver), salvo con ?anim=1. */
+const calmMQ = matchMedia('(prefers-reduced-motion: reduce)');
+const motion = () => !calmMQ.matches;
+const countOk = () => motion() && (!navigator.webdriver || /[?&]anim=1/.test(location.search));
+let fxNums = false;                          // el siguiente render cuenta los números (panel / cobro)
+function contar(el, from, to, dur = 650) {   // el número sube contando de "from" a "to"
+  if (!el || !countOk() || from === to) return;
+  const t0 = performance.now(), ease = x => 1 - Math.pow(1 - x, 3);
+  el.textContent = money(from);
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    el.textContent = money(Math.round(from + (to - from) * ease(p)));
+    if (p < 1) requestAnimationFrame(step); else el.textContent = money(to);
+  };
+  requestAnimationFrame(step);
+}
+function contarTodo(root) {                  // todos los [data-n] de la pantalla, desde 0
+  root.querySelectorAll('[data-n]').forEach(el => contar(el, 0, parseFloat(el.dataset.n) || 0));
+}
+function confeti() {                         // festejo al llegar a la meta
+  if (!motion()) return;
+  const c = document.createElement('div'); c.className = 'confeti'; c.setAttribute('aria-hidden', 'true');
+  const COL = ['#14935f', '#c98a00', '#6d4aff', '#c93a12', '#08788d', '#8a5a2c', '#ff8fb6', '#ffd36b'];
+  c.innerHTML = Array.from({ length: 36 }, (_, i) =>
+    `<i style="--x:${Math.random() * 100}vw;--dx:${(Math.random() - .5) * 160}px;--r:${Math.random() * 720 - 360}deg;--d:${Math.random() * 260}ms;--t:${1300 + Math.random() * 700}ms;background:${COL[i % COL.length]}"></i>`).join('');
+  document.body.append(c);
+  setTimeout(() => c.remove(), 2400);
+}
+// fila que se desliza a la izquierda para mostrar "Borrar" (como en WhatsApp); la ✕ sigue ahí
+const swRow = (inner, del) => `<div class="srow sw"><div class="swin">${inner}</div><button class="swdel" tabindex="-1" onclick="${del}">Borrar</button></div>`;
+{
+  let row = null, x0 = 0, y0 = 0, dx = 0, lock = null;
+  const close = except => document.querySelectorAll('.srow.sw.open').forEach(r => { if (r !== except) { r.classList.remove('open'); r.style.removeProperty('--sx'); } });
+  document.addEventListener('pointerdown', e => {
+    const r = e.target.closest('.srow.sw');
+    if (!r || e.target.closest('button')) { if (!e.target.closest('.swdel')) close(); return; }
+    row = r; x0 = e.clientX; y0 = e.clientY; dx = 0; lock = null;
+  });
+  document.addEventListener('pointermove', e => {
+    if (!row) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!lock && Math.abs(mx) + Math.abs(my) > 8) lock = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+    if (lock !== 'x') return;
+    const base = row.classList.contains('open') ? -96 : 0;
+    dx = Math.max(-130, Math.min(0, base + mx));
+    row.classList.add('drag'); row.style.setProperty('--sx', dx + 'px');
+  });
+  const end = () => {
+    if (!row) return;
+    row.classList.remove('drag');
+    if (lock === 'x') {
+      const open = dx < -48;
+      close(row); row.classList.toggle('open', open);
+      row.style.setProperty('--sx', open ? '-96px' : '0px');
+      if (open) buzz(8);
+    }
+    row = null;
+  };
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
 }
 
 /* ---------- componentes ---------- */
@@ -200,7 +266,7 @@ function donut(o) {
   let off = 25;
   const rings = segs.map(([v, c]) => {
     const p = Math.max(0, v) / t * 100;
-    const el = p ? `<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${off}"/>` : '';
+    const el = p ? `<circle class="seg" style="--p:${p}" cx="21" cy="21" r="15.9155" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${off}"/>` : '';
     off -= p; return el;
   }).join('');
   return `<svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Reparto Ahorro, Ganancia e Inversión">
@@ -271,20 +337,21 @@ function hoy() {
       <div class="pg"><span>Reparto de cada una</span>${agiLine(line(KEYK[key], 1))}</div>
     </div>`;
 
-  const rows = mine.length ? mine.map(s => `
-    <div class="srow">${tile(s.kind, true)}<div><b>${saleName(s)}</b><small>${agiLine(s)}</small></div>
+  const rows = mine.length ? mine.map(s => swRow(`${tile(s.kind, true)}<div><b>${saleName(s)}</b><small>${agiLine(s)}</small></div>
       <span class="amt num">${money(s.total)}</span>
-      <button class="x" aria-label="Borrar venta" onclick="delSale('${s.id}')">✕</button></div>`).join('')
+      <button class="x" aria-label="Borrar venta" onclick="delSale('${s.id}')">✕</button>`, `delSale('${s.id}')`)).join('')
     : '<p class="empty">Aún no hay ventas en este local. Agrega gorras al ticket para empezar.</p>';
 
   return `
     <section class="hero ${saleLoc}">
-      <div class="locs">
+      ${heroFrom ? `<span class="hero-from b${heroFrom}" aria-hidden="true"></span>` : ''}
+      <div class="locs" style="--i:${STORES.indexOf(locFrom || saleLoc)}"><span class="ll" aria-hidden="true"></span>
         ${STORES.map(l => `<button class="${saleLoc === l ? 'on' : ''}" onclick="setLoc('${l}')">${LOC[l]}</button>`).join('')}
       </div>
       <p class="hl">${saleDate ? 'Ventas del ' + dateLabel(saleDate) : 'Registrado hoy'}</p>
-      <div class="big num">${money(dayAll.total)}</div>
+      <div class="big num" id="dayTotal">${money(dayAll.total)}</div>
       <p class="hs">${dayAll.qty} ${plural(dayAll.qty, 'gorra', 'gorras')} · aquí ${money(sum(mine).total)} · ${others}</p>
+      ${metaBar(dayAll.total, st.meta.dia, 'del día')}
     </section>
 
     ${saleDate ? `<div class="alert red"><b>Estás registrando un día anterior.</b>
@@ -312,7 +379,19 @@ function hoy() {
       ${rows}
     </section>
 
+    <button class="sharebtn cierre" onclick="cerrarDia()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      Cerrar el día</button>
+
     ${acc('Registrar ventas de otro día', `<input type="date" value="${curDate()}" max="${todayStr()}" onchange="setDate(this.value)">`)}`;
+}
+let heroFrom = null, locFrom = null;         // local anterior: el color se funde y la cápsula se desliza
+function metaBar(v, meta, de) {              // barra de meta (día en Hoy, mes en Panel)
+  if (!meta) return '';
+  const p = Math.min(100, v / meta * 100), ok = v >= meta;
+  return `<div class="meta-bar ${ok ? 'ok' : ''}" role="img" aria-label="Meta ${de}: ${money(v)} de ${money(meta)}">
+    <div class="mb-t"><span>${ok ? '¡Meta ' + de + ' lograda!' : 'Meta ' + de}</span><b>${money(v)} / ${money(meta)}</b></div>
+    <div class="mb-r"><i style="width:${p}%"></i></div></div>`;
 }
 
 function renderTicket() {
@@ -426,18 +505,19 @@ function panel() {
       <button class="mn" aria-label="Mes siguiente" onclick="shiftMonth(1)" ${mo >= now ? 'disabled' : ''}>›</button>
     </div>
 
-    <section class="hero dark">
+    <section class="hero dark${fxNums && motion() ? ' draw' : ''}">
       <div class="hleft">
         <p class="hl">Ingresos del mes</p>
-        <div class="big num">${money(o.total)}</div>
+        <div class="big num" data-n="${o.total}">${money(o.total)}</div>
         <div class="lg">
-          <span><i class="a"></i>Ahorro <b>${money(o.A)}</b></span>
-          <span><i class="g"></i>Ganancia <b>${money(o.G)}</b></span>
-          <span><i class="i"></i>Inversión <b>${money(o.I)}</b></span>
+          <span><i class="a"></i>Ahorro <b data-n="${o.A}">${money(o.A)}</b></span>
+          <span><i class="g"></i>Ganancia <b data-n="${o.G}">${money(o.G)}</b></span>
+          <span><i class="i"></i>Inversión <b data-n="${o.I}">${money(o.I)}</b></span>
         </div>
       </div>
       ${donut(o)}
     </section>
+    ${mo === now ? metaBar(o.total + sum(S.otros.filter(x => monthKey(x.date) === mo)).total, S.settings.meta.mes, 'del mes') : ''}
     ${list.length ? '' : '<p class="empty">No hay ventas registradas en este mes.</p>'}
     <button class="sharebtn" onclick="openSummary()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v7a1 1 0 001 1h12a1 1 0 001-1v-7"/></svg>
@@ -487,7 +567,8 @@ function stock() {
       <div class="skh"><div><h2 class="l${l}">${LOC[l]} · exhibidas</h2><div class="big num">${n}<small> de ${cap}</small></div></div>
         ${n > cap ? '<span class="pill red">Sin espacio</span>' : full ? '<span class="pill">Lleno</span>' : ''}</div>
       <div class="slots" aria-label="${n} de ${cap} lugares ocupados">${Array.from({ length: Math.max(cap, n) }, (_, i) =>
-        `<i class="${i < S.stock.premium[l] ? 'p' : i < n ? 'n' : ''}${i >= cap ? ' over' : ''}"></i>`).join('')}</div>
+        `<i class="${i < S.stock.premium[l] ? 'p' : i < n ? 'n' : ''}${i >= cap ? ' over' : ''}${slotsFx && slotsFx.l === l && i >= slotsFx.from && i < n ? ' cae' : ''}"
+          ${slotsFx && slotsFx.l === l && i >= slotsFx.from ? `style="--d:${(i - slotsFx.from) * 90}ms"` : ''}></i>`).join('')}</div>
       <p class="sub">${S.stock.normal[l]} ${plural(S.stock.normal[l], 'normal', 'normales')} · ${S.stock.premium[l]} premium${n < cap ? ` · caben ${cap - n} más` : ''}</p></section>`;
   };
 
@@ -549,10 +630,10 @@ function ventas() {
       html += `<div class="dayh"><b>${longDate(s.date)}</b><span class="num">${money(dayTot[s.date].total)}</span></div>`;
       last = s.date;
     }
-    html += `<div class="srow">${tile(s.kind, true)}
+    html += swRow(`${tile(s.kind, true)}
       <div><b>${saleName(s)}</b><small class="meta"><span class="l${s.loc}">${LOC[s.loc] || ''}</span>${agiLine(s)}</small></div>
       <span class="amt num">${money(s.total)}</span>
-      <button class="x" aria-label="Borrar venta" onclick="delSale('${s.id}')">✕</button></div>`;
+      <button class="x" aria-label="Borrar venta" onclick="delSale('${s.id}')">✕</button>`, `delSale('${s.id}')`);
   });
   const more = sales.length > hist.limit
     ? `<button class="primary" onclick="moreHist()">Ver más (${sales.length - hist.limit} restantes)</button>` : '';
@@ -591,7 +672,14 @@ function otroRes() {                        // total, costo y reparto mientras e
       <div class="cI"><small>Inversión</small><b class="num">${money(c.I)}</b></div></div>
     ${over ? '<p class="sub warn">Ahorro + Inversión pasan del total de la venta.</p>' : ''}`;
 }
-function setOtro(k, v) { otro[k] = v; const r = $('#oRes'); if (r) r.innerHTML = otroRes(); }
+function setOtro(k, v) { otro[k] = v; const r = $('#oRes'); if (r) r.innerHTML = otroRes(); pintaBarra(); }
+function pintaBarra() {                     // barra de tres colores que se reparte mientras escribes
+  const b = $('#oBar'); if (!b) return;
+  const c = otroCalc(), t = Math.max(c.A + Math.max(0, c.G) + c.I, 1);
+  const w = c.total > 0 ? [c.A, Math.max(0, c.G), c.I].map(v => v / t * 100) : [0, 0, 0];
+  b.querySelectorAll('i').forEach((i, n) => { i.style.width = w[n] + '%'; });
+  b.classList.toggle('vacia', !(c.total > 0)); b.classList.toggle('neg', c.G < 0);
+}
 function usarOtro(i) {                      // toca un producto frecuente: se llena con lo de la última vez (por 1 pieza)
   const f = frecuentes()[i]; if (!f) return;
   const l = f.last, q = l.qty || 1;
@@ -604,11 +692,10 @@ function otros() {
   const mes = S.otros.filter(o => monthKey(o.date) === mo), m = sum(mes.map(o => ({ ...o, cost: o.costT })));
   const inp = (id, k, lab, ph, mode = 'decimal') => `<div><label for="${id}">${lab}</label>
     <input id="${id}" type="number" inputmode="${mode}" min="0" placeholder="${ph}" value="${esc(otro[k])}" oninput="setOtro('${k}',this.value)"></div>`;
-  const rows = dia.length ? dia.map(o => `
-    <div class="srow"><span class="tile sm t-otro" aria-hidden="true">${OTRO_IC}</span>
+  const rows = dia.length ? dia.map(o => swRow(`<span class="tile sm t-otro" aria-hidden="true">${OTRO_IC}</span>
       <div><b>${o.qty > 1 ? o.qty + ' × ' : ''}${esc(o.name)}</b><small>${money(o.price)} c/u${o.cost ? ' · costo ' + money(o.cost) : ''} · ${agiLine(o)}</small></div>
       <span class="amt num">${money(o.total)}</span>
-      <button class="x" aria-label="Borrar venta" onclick="delOtro('${o.id}')">✕</button></div>`).join('')
+      <button class="x" aria-label="Borrar venta" onclick="delOtro('${o.id}')">✕</button>`, `delOtro('${o.id}')`)).join('')
     : '<p class="empty">Aún no registras otros ingresos este día.</p>';
   return `
     ${saleDate ? `<div class="alert red"><b>Estás registrando el ${dateLabel(saleDate)}.</b>
@@ -631,6 +718,7 @@ function otros() {
         ${inp('oA', 'A', 'Ahorro', '$0')}
         ${inp('oI', 'I', 'Inversión', '$0')}
       </div>
+      <div class="agibar vacia" id="oBar" aria-hidden="true"><i class="a"></i><i class="g"></i><i class="i"></i></div>
       <div id="oRes">${otroRes()}</div>
       <button class="primary" onclick="registrarOtro()">Registrar venta</button>
     </section>
@@ -707,6 +795,11 @@ function ajustes() {
       <input id="low" type="number" inputmode="numeric" value="${st.low}">
       <label>Espacio en Roble (gorras que caben exhibidas)</label>
       <input id="capR" type="number" inputmode="numeric" value="${st.cap.R}">
+      <div class="grid2">
+        <div><label>Meta de venta por día ($)</label><input id="metaD" type="number" inputmode="numeric" placeholder="Sin meta" value="${st.meta.dia || ''}"></div>
+        <div><label>Meta de venta por mes ($)</label><input id="metaM" type="number" inputmode="numeric" placeholder="Sin meta" value="${st.meta.mes || ''}"></div>
+      </div>
+      <p class="sub">La meta del día cuenta las gorras de los tres locales; la del mes también suma Otros ingresos. Déjala vacía para no usarla.</p>
       <button class="primary" onclick="saveSettings()">Guardar ajustes</button>
     </section>
     <section class="list"><h2>Tus datos</h2>
@@ -733,7 +826,13 @@ function applyTheme() {
 }
 darkMQ.addEventListener('change', applyTheme);
 function setTheme(v) { S.settings.theme = v; save(); render(); }
-function setLoc(l) { saleLoc = l; cart1 = cart2 = cartP = 0; render(); }
+function setLoc(l) {
+  if (l === saleLoc) return;
+  const prev = saleLoc; saleLoc = l; cart1 = cart2 = cartP = 0;
+  heroFrom = motion() ? prev : null; locFrom = prev; render(); heroFrom = null; locFrom = null;
+  const lc = $('.locs');                     // la cápsula viaja del local anterior al nuevo
+  if (lc) { void lc.offsetWidth; lc.classList.add('anim'); lc.style.setProperty('--i', STORES.indexOf(l)); }
+}
 function setDate(v) {
   if (v > todayStr()) { toast('No puedes registrar ventas de días futuros'); v = ''; }
   saleDate = (!v || v === todayStr()) ? null : v; render();
@@ -741,7 +840,7 @@ function setDate(v) {
 function setMonth(k) {                    // panel: elegir un mes (no se puede pasar del mes actual)
   const now = monthKey(todayStr());
   if (k > now) return;
-  pmo = k === now ? null : k; render(); window.scrollTo(0, 0);
+  pmo = k === now ? null : k; fxNums = true; render(); window.scrollTo(0, 0);
 }
 function shiftMonth(d) { setMonth(addMonth(curMo(), d)); }
 
@@ -752,6 +851,10 @@ function cart(key, d) {
   clampCart(); render();
   const b = document.querySelector(`.prod.${key} .step b`);
   if (b) b.classList.add('pop');
+  if (d > 0) {                               // la gorra da un saltito y el total del ticket rebota
+    const t = document.querySelector(`.prod.${key} .tile`); if (t) t.classList.add('hop');
+    const k = document.querySelector('#ticket .tkinfo b'); if (k) k.classList.add('pop');
+  }
 }
 function clearCart() { cart1 = cart2 = cartP = 0; render(); }
 
@@ -762,12 +865,34 @@ function cobrar() {
   if (S.stock.normal[saleLoc] < needN) return toast(`No hay suficientes normales en ${LOC[saleLoc]}`);
   if (S.stock.premium[saleLoc] < needP) return toast(`No hay suficientes premium en ${LOC[saleLoc]}`);
   const tk = uid(), date = curDate(), season = S.settings.season;
+  const antes = sum(S.sales.filter(s => s.date === date)).total, tkRect = $('#ticket').getBoundingClientRect();
   lines.forEach((l, i) => S.sales.push({ ...l, id: tk + i, tk, date, loc: saleLoc, season }));   // un registro por tipo
   S.stock.normal[saleLoc] -= needN; S.stock.premium[saleLoc] -= needP;
   const total = lines.reduce((a, l) => a + l.total, 0);
   cart1 = cart2 = cartP = 0;
   save(); render(); buzz(18);
+  festejo(tkRect, antes, antes + total);
   toast(`Cobrado ${money(total)} · ${LOC[saleLoc]}`, { label: 'Deshacer', fn: `undoSale('${tk}')` });
+}
+
+function festejo(from, antes, despues) {     // el ticket vuela al total, el número cuenta y sale una palomita
+  const big = $('#dayTotal'); if (!big) return;
+  contar(big, antes, despues, 700);
+  const meta = S.settings.meta.dia;
+  if (meta && antes < meta && despues >= meta) { confeti(); setTimeout(() => toast('¡Llegaste a la meta del día!'), 700); }
+  if (!motion() || !from.width) return;
+  const to = big.getBoundingClientRect(), g = document.createElement('div');
+  g.className = 'tkfly'; g.setAttribute('aria-hidden', 'true');
+  Object.assign(g.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
+  document.body.append(g);
+  const dx = to.left + 40 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
+  g.animate([{ transform: 'none', opacity: 1, borderRadius: '26px' },
+    { transform: `translate(${dx}px,${dy}px) scale(.12,.3)`, opacity: .15, borderRadius: '40px' }],
+    { duration: 520, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => g.remove();
+  const ok = document.createElement('span');
+  ok.className = 'okmark'; ok.setAttribute('aria-hidden', 'true');
+  ok.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  setTimeout(() => { const h = $('.hero.' + saleLoc); if (h) { h.append(ok); setTimeout(() => ok.remove(), 1300); } }, 380);
 }
 
 function removeSale(id) {
@@ -790,6 +915,7 @@ function delSale(id) {
 }
 
 /* ---------- acciones: inventario ---------- */
+let slotsFx = null;
 function mover() {
   const t = $('#mvT').value, from = $('#mvFrom').value, to = $('#mvTo').value, q = Math.floor(num('#mvQty'));
   if (from === to) return toast('Elige lugares distintos');
@@ -798,8 +924,10 @@ function mover() {
   const cap = S.settings.cap[to];
   if (cap !== undefined && inLoc(to) + q > cap &&
     !confirm(`En ${LOC[to]} caben ${cap} gorras y ya hay ${inLoc(to)}. ¿Mover ${q} de todos modos?`)) return;
+  const n0 = S.settings.cap[to] !== undefined ? inLoc(to) : null;
   S.stock[t][from] -= q; S.stock[t][to] += q;
-  save(); toast(`${q} ${TIPO[t].toLowerCase()} a ${LOC[to]}`); render();
+  slotsFx = n0 === null ? null : { l: to, from: n0 };          // los lugares nuevos caen uno por uno
+  save(); toast(`${q} ${TIPO[t].toLowerCase()} a ${LOC[to]}`); render(); slotsFx = null;
 }
 
 function comprar() {
@@ -845,6 +973,7 @@ function saveSettings() {
   st.agi.premium = { A: num('#pA'), I: num('#pI') };
   st.low = Math.max(0, Math.floor(num('#low')));
   st.cap.R = Math.max(1, Math.floor(num('#capR')) || 1);
+  st.meta = { dia: Math.max(0, Math.floor(num('#metaD'))), mes: Math.max(0, Math.floor(num('#metaM'))) };
   save(); toast('Ajustes guardados'); render();
 }
 
@@ -1042,6 +1171,35 @@ const endDrag = e => {
 };
 sheet.addEventListener('pointerup', endDrag);
 sheet.addEventListener('pointercancel', endDrag);
+
+function cerrarDia() {                       // tarjeta animada con el resumen del día, lista para compartir
+  const d = curDate(), ventas = S.sales.filter(s => s.date === d), o = sum(ventas);
+  const ot = sum(S.otros.filter(x => x.date === d)), meta = S.settings.meta.dia;
+  const porLoc = STORES.map(l => ({ l, ...sum(ventas.filter(s => s.loc === l)) }));
+  const mejor = porLoc.reduce((a, b) => b.total > a.total ? b : a, porLoc[0]);
+  const mx = Math.max(...porLoc.map(x => x.total), 1);
+  sbody.innerHTML = `<div class="dia">
+    <p class="dk">Cierre del día</p><h2>${longDate(d)}</h2>
+    <div class="big num" data-n="${o.total}">${money(o.total)}</div>
+    <p class="sub">${o.qty} ${plural(o.qty, 'gorra', 'gorras')}${ot.total ? ` · otros ingresos ${money(ot.total)}` : ''}</p>
+    ${meta ? metaBar(o.total, meta, 'del día') : ''}
+    ${chips({ A: o.A + ot.A, G: o.G + ot.G, I: o.I + ot.I })}
+    <div class="dlocs">${porLoc.map(x => `<div class="dl"><span class="l${x.l}">${LOC[x.l]}${x.total && x.l === mejor.l ? ' ★' : ''}</span>
+      <div class="meter"><i class="m${x.l}" style="width:${x.total / mx * 100}%"></i></div><b class="num">${money(x.total)}</b></div>`).join('')}</div>
+    ${o.total ? `<p class="dmejor">El local que más vendió fue <b class="l${mejor.l}">${LOC[mejor.l]}</b>.</p>` : '<p class="sub">Hoy no hubo ventas de gorras.</p>'}
+    <div class="sacts"><button class="primary" onclick="compartirDia()">Compartir</button><button class="ghost" onclick="closeSheet()">Listo</button></div></div>`;
+  sheet.classList.add('open');
+  contarTodo(sbody);
+  diaTxt = [`*Gorv · cierre del ${longDate(d)}*`, `Total: ${money(o.total)} (${o.qty} ${plural(o.qty, 'gorra', 'gorras')})`,
+    ...porLoc.map(x => `${LOC[x.l]}: ${money(x.total)}`), ot.total ? `Otros ingresos: ${money(ot.total)}` : '',
+    `Ahorro ${money(o.A + ot.A)} · Ganancia ${money(o.G + ot.G)} · Inversión ${money(o.I + ot.I)}`,
+    meta ? `Meta: ${money(o.total)} de ${money(meta)}${o.total >= meta ? ' ✅' : ''}` : ''].filter(Boolean).join('\n');
+}
+let diaTxt = '';
+function compartirDia() {
+  if (navigator.share) navigator.share({ text: diaTxt }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(diaTxt).then(() => toast('Resumen copiado'), () => toast('No se pudo copiar'));
+}
 
 async function openSummary() {
   const mo = curMo();

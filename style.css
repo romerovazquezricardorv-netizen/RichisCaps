@@ -126,11 +126,22 @@ h3{font-size:14px;margin:18px 0 6px;font-weight:800}
 .hero.C{background:radial-gradient(80% 110% at 100% 0%,rgba(150,245,228,.55),transparent 62%),linear-gradient(160deg,#0a8196,#066477 82%)}
 .hero.R{background:radial-gradient(80% 110% at 100% 0%,rgba(255,222,176,.55),transparent 62%),linear-gradient(160deg,#9b6634,#70441d 82%)}
 .hero.M>*,.hero.C>*,.hero.R>*{position:relative}
-.locs{display:flex;gap:6px;margin-bottom:16px;border-radius:99px;padding:4px;
+/* al cambiar de local, el color anterior se desvanece encima del nuevo */
+.hero .hero-from{position:absolute;inset:0;z-index:0;pointer-events:none;animation:fundido .45s var(--ease-out) forwards}
+.hero-from.bM{background:radial-gradient(80% 110% at 100% 0%,rgba(255,196,150,.60),transparent 62%),linear-gradient(160deg,#d9481f,#b8330e 82%)}
+.hero-from.bC{background:radial-gradient(80% 110% at 100% 0%,rgba(150,245,228,.55),transparent 62%),linear-gradient(160deg,#0a8196,#066477 82%)}
+.hero-from.bR{background:radial-gradient(80% 110% at 100% 0%,rgba(255,222,176,.55),transparent 62%),linear-gradient(160deg,#9b6634,#70441d 82%)}
+@keyframes fundido{to{opacity:0}}
+.locs{position:relative;display:flex;gap:0;margin-bottom:16px;border-radius:99px;padding:4px;
   background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .locs button{flex:1;border:0;background:none;color:#fff;padding:10px;border-radius:99px;font-weight:700;font-size:16px;opacity:.85}
-.locs button.on{background:rgba(255,255,255,.95);color:#0c0c0d;opacity:1;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+.locs button{position:relative;z-index:1;transition:color .3s var(--ease-out),opacity .3s}
+.locs button.on{color:#0c0c0d;opacity:1}
+/* cápsula blanca que se desliza al local elegido */
+.locs .ll{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 3);border-radius:99px;
+  background:rgba(255,255,255,.95);box-shadow:0 3px 12px rgba(0,0,0,.2);transform:translateX(calc(var(--i,0) * 100%))}
+.locs.anim .ll{transition:transform .5s var(--spring);animation:squish .5s cubic-bezier(.3,.9,.4,1)}
 
 /* Panel: tarjeta oscura con manchas de color por dentro */
 .hero.dark{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:28px;padding:18px;margin:12px 0;
@@ -196,7 +207,7 @@ h2.ask{margin:16px 0 4px;font-size:17px}
 .step button:disabled{opacity:.25}
 .step b{min-width:34px;text-align:center;font-size:28px}
 .prod.p .step button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.9);color:#fff;box-shadow:none}
-.prod.p .step button.plus{background:linear-gradient(180deg,#fff,#e9e6f0);color:var(--ink)}
+.prod.p .step button.plus{background:linear-gradient(180deg,#fff,#e9e6f0);color:#0c0c0d}
 
 /* ---------- listas y filas ---------- */
 .list{margin-top:22px}
@@ -353,7 +364,7 @@ nav button.on svg{transform:translateY(-1px) scale(1.14)}
   opacity:0;pointer-events:none;max-width:92%;text-align:center;z-index:9;
   transition:opacity .2s var(--ease-out),transform .24s var(--ease-out)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#toast button{margin-left:10px;background:#fff;color:var(--ink);border:0;border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
+#toast button{margin-left:10px;background:#fff;color:#0c0c0d;border:0;border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
 
 /* ---------- respuesta al toque y entradas ---------- */
 button{transition:transform var(--dur-press) var(--ease-out),background-color .16s var(--ease-out),color .16s var(--ease-out),opacity .16s var(--ease-out)}
@@ -462,3 +473,93 @@ h3.agih{margin:18px 0 0;font-size:16px}
 .tile.t-otro{display:grid;place-items:center;background:linear-gradient(160deg,#e6f6ef,#c7ecdb);color:#0d7a4d}
 .tile.t-otro svg{width:58%;height:58%}
 button.ghost.wide{width:100%;margin-top:10px}
+
+/* =========================================================
+   Movimiento extra: cobro, metas, números que cuentan,
+   filas que se deslizan, lugares que caen y fondo vivo.
+   Todo se apaga con "reducir movimiento" (regla de arriba).
+   ========================================================= */
+/* la gorra da un saltito al agregarla al ticket */
+.tile.hop{animation:hop .42s var(--spring)}
+@keyframes hop{30%{transform:translateY(-7px) rotate(-8deg) scale(1.08)}60%{transform:translateY(0) rotate(3deg)}}
+.tkinfo b.pop{display:inline-block;animation:pop .24s var(--ease-out)}
+
+/* cobro: el ticket vuela al total y aparece una palomita */
+.tkfly{position:fixed;z-index:8;pointer-events:none;border-radius:26px;background:rgba(14,14,20,.82);
+  box-shadow:0 14px 34px rgba(30,20,60,.34);transform-origin:50% 50%}
+.okmark{position:absolute!important;right:16px;top:86px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(0,0,0,.25);animation:okin 1.3s var(--ease-out) forwards}
+.okmark svg{width:26px;height:26px;fill:none;stroke:#14935f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:24;stroke-dashoffset:24;animation:traza .4s .15s var(--ease-out) forwards}
+@keyframes okin{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.06)}28%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes traza{to{stroke-dashoffset:0}}
+
+/* metas */
+.meta-bar{margin-top:12px}
+.mb-t{display:flex;justify-content:space-between;gap:8px;font-size:13px;opacity:.96}
+.mb-t b{font-variant-numeric:tabular-nums}
+.mb-r{height:9px;margin-top:5px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+.mb-r i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fff,#ffe9a8);transform-origin:left;animation:grow .7s var(--ease-out) both}
+.meta-bar.ok .mb-r i{background:linear-gradient(90deg,#9ff0c9,#3ddc97)}
+main>.meta-bar{padding:12px 14px;border-radius:20px;border:1px solid var(--edge);background:var(--glass-fill);box-shadow:var(--spec),var(--lift)}
+main>.meta-bar .mb-r{background:var(--soft)}
+main>.meta-bar .mb-r i{background:linear-gradient(90deg,#b9a8ff,var(--I))}
+main>.meta-bar.ok .mb-r i{background:linear-gradient(90deg,#7fe6b6,var(--A))}
+.confeti{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.confeti i{position:absolute;top:-14px;left:var(--x);width:9px;height:14px;border-radius:2px;opacity:0;
+  animation:cae-c var(--t) var(--d) cubic-bezier(.25,.6,.4,1) forwards}
+@keyframes cae-c{8%{opacity:1}100%{opacity:0;transform:translate(var(--dx),105vh) rotate(var(--r))}}
+
+/* dona que se dibuja al entrar al panel */
+.hero.dark.draw .donut .seg{animation:dona .8s var(--ease-out) both}
+.hero.dark.draw .donut .seg:nth-of-type(3){animation-delay:.12s}
+.hero.dark.draw .donut .seg:nth-of-type(4){animation-delay:.24s}
+@keyframes dona{from{stroke-dasharray:0 100}to{stroke-dasharray:var(--p) calc(100 - var(--p))}}
+
+/* filas que se deslizan para borrar */
+.srow.sw{position:relative;overflow:hidden;touch-action:pan-y}
+.swin{display:flex;align-items:center;gap:10px;flex:1;min-width:0;transform:translateX(var(--sx,0px));transition:transform .32s var(--spring);background:transparent}
+.swin>div{flex:1;min-width:0}
+.srow.sw.drag .swin{transition:none}
+.swdel{position:absolute;right:0;top:8px;bottom:8px;width:88px;border:0;border-radius:16px;background:var(--danger);color:#fff;font-weight:800;font-size:15px;
+  opacity:0;pointer-events:none;transform:scale(.85);transition:opacity .2s var(--ease-out),transform .25s var(--spring)}
+.srow.sw.open .swdel,.srow.sw.drag .swdel{opacity:1;transform:none}
+.srow.sw.open .swdel{pointer-events:auto}
+
+/* lugares de Roble que caen uno por uno */
+.slots i.cae{animation:cae-s .5s var(--d,0ms) var(--spring) both}
+@keyframes cae-s{from{opacity:0;transform:translateY(-26px) scale(.8)}to{opacity:1;transform:none}}
+
+/* poco inventario: late despacio */
+.pill.red{animation:late 2.4s ease-in-out infinite}
+@keyframes late{0%,100%{box-shadow:0 0 0 0 rgba(207,42,55,.35)}50%{box-shadow:0 0 0 6px rgba(207,42,55,0);transform:scale(1.05)}}
+
+/* otros ingresos: barra de AGI que se reparte mientras escribes */
+.agibar{display:flex;height:14px;margin-top:14px;border-radius:99px;overflow:hidden;background:var(--soft);box-shadow:inset 0 1px 2px rgba(24,18,48,.1)}
+.agibar i{display:block;height:100%;width:0;transition:width .35s var(--ease-out)}
+.agibar i.a{background:var(--A)} .agibar i.g{background:var(--G)} .agibar i.i{background:var(--I)}
+.agibar.neg{outline:2px solid var(--danger);outline-offset:2px}
+
+/* cerrar el día */
+.sharebtn.cierre{margin-top:22px}
+.sharebtn.cierre svg{stroke-width:2.4}
+.dia{text-align:center;padding-bottom:4px}
+.dia>*{animation:wordin .45s var(--ease-out) both}
+.dia>:nth-child(2){animation-delay:.05s} .dia>:nth-child(3){animation-delay:.1s} .dia>:nth-child(4){animation-delay:.15s}
+.dia>:nth-child(5){animation-delay:.2s} .dia>:nth-child(6){animation-delay:.25s} .dia>:nth-child(7){animation-delay:.3s}
+.dia>:nth-child(8){animation-delay:.35s} .dia>:nth-child(9){animation-delay:.4s}
+.dia .dk{margin:4px 0 0;color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.dia h2{margin:2px 0 6px!important}
+.dia .big{font-size:48px;line-height:1.05}
+.dia .meta-bar{text-align:left;color:var(--ink)}
+.dia .meta-bar .mb-r{background:var(--soft)}
+.dia .meta-bar .mb-r i{background:linear-gradient(90deg,#b9a8ff,var(--I))}
+.dia .chips{margin-top:14px}
+.dlocs{margin-top:14px;text-align:left}
+.dl{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:10px;padding:4px 0;font-size:15px}
+.dl .meter{margin:0}
+.dmejor{margin:10px 0 0;font-size:14px;color:var(--muted)}
+
+/* fondo vivo: las manchas de color se mueven muy despacio detrás del vidrio */
+body::before{inset:-12%;animation:deriva 38s ease-in-out infinite alternate}
+@keyframes deriva{0%{transform:none}50%{transform:translate3d(3%,-2%,0) rotate(4deg) scale(1.04)}100%{transform:translate3d(-3%,2%,0) rotate(-3deg) scale(1.02)}}

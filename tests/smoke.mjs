@@ -257,6 +257,127 @@ await prueba('otros ingresos: lo más vendido aparece arriba y se llena al tocar
   assert.deepEqual(errors, []);
 });
 
+/* ---------- Animaciones nuevas ---------- */
+
+await prueba('cobro: el ticket vuela al total, sale la palomita y la gorra brinca al agregarla', async () => {
+  const { ctx, page, errors } = await openApp(browser, url);
+  await page.click(N1);
+  const brinca = await page.evaluate(() => document.querySelector('.prod.n1 .tile').classList.contains('hop'));
+  await page.click('#ticket .cobrar');
+  const vuela = await page.locator('.tkfly').count();
+  await page.waitForTimeout(450);
+  const palomita = await page.locator('.hero .okmark').count();
+  await ctx.close();
+  assert.ok(brinca);
+  assert.equal(vuela, 1);
+  assert.equal(palomita, 1);
+  assert.deepEqual(errors, []);
+});
+
+await prueba('cambio de local: el color anterior se desvanece y la cápsula se desliza', async () => {
+  const { ctx, page } = await openApp(browser, url);
+  await page.click('.locs button:has-text("Carrillo")');
+  const r = await page.evaluate(() => ({ from: !!document.querySelector('.hero.C .hero-from.bM'), i: $('.locs').style.getPropertyValue('--i'), anim: $('.locs').classList.contains('anim') }));
+  await ctx.close();
+  assert.deepEqual(r, { from: true, i: '1', anim: true });
+});
+
+await prueba('deslizar una venta a la izquierda muestra Borrar y la borra', async () => {
+  const { ctx, page } = await openApp(browser, url, { data: seedConVentas() });
+  await page.evaluate(() => go('ventas'));
+  const antes = await page.locator('.srow.sw').count();
+  const box = await page.locator('.srow.sw >> nth=0').boundingBox();
+  await page.mouse.move(box.x + box.width * .6, box.y + box.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width * .6 - i * 15, box.y + box.height / 2);
+  await page.mouse.up();
+  const abierta = await page.evaluate(() => document.querySelector('.srow.sw').classList.contains('open'));
+  page.once('dialog', d => d.accept());
+  await page.click('.srow.sw.open .swdel');
+  const despues = await page.locator('.srow.sw').count();
+  await ctx.close();
+  assert.ok(abierta);
+  assert.equal(despues, antes - 1);
+});
+
+await prueba('meta del día: barra en Hoy y confeti al llegar', async () => {
+  const data = seed(); data.settings = { meta: { dia: 150, mes: 0 } };
+  const { ctx, page, errors } = await openApp(browser, url, { data });
+  const barra = await page.textContent('.hero .meta-bar');
+  await cobrar(page, N1, 2);                                   // $178 pasa la meta de $150
+  const confeti = await page.locator('.confeti').count();
+  const lograda = await page.textContent('.hero .meta-bar');
+  await ctx.close();
+  assert.ok(barra.includes('Meta del día') && barra.includes('$150'), barra);
+  assert.equal(confeti, 1);
+  assert.ok(lograda.includes('lograda'), lograda);
+  assert.deepEqual(errors, []);
+});
+
+await prueba('metas: se guardan en Ajustes y la del mes aparece en el Panel', async () => {
+  const { ctx, page } = await openApp(browser, url, { data: seedConVentas() });
+  await page.evaluate(() => go('ajustes'));
+  await page.fill('#metaD', '1500'); await page.fill('#metaM', '20000');
+  await page.click('text=Guardar ajustes');
+  await page.evaluate(() => go('panel'));
+  const mes = await page.textContent('main > .meta-bar');
+  const d = await readData(page);
+  await ctx.close();
+  assert.deepEqual(d.settings.meta, { dia: 1500, mes: 20000 });
+  assert.ok(mes.includes('$1,340') && mes.includes('$20,000'), mes);
+});
+
+await prueba('números que cuentan: con ?anim=1 el total del panel sube y termina exacto', async () => {
+  const { ctx, page } = await openApp(browser, url, { data: seedConVentas(), path: '/index.html?anim=1' });
+  await page.evaluate(() => go('panel'));
+  await page.waitForTimeout(120);
+  const medio = dinero(await page.textContent('.hero.dark .big'));
+  const dibuja = await page.evaluate(() => document.querySelector('.hero.dark').classList.contains('draw'));
+  await page.waitForTimeout(800);
+  const fin = dinero(await page.textContent('.hero.dark .big'));
+  await ctx.close();
+  assert.ok(medio < 1340, `a medio camino debería ir abajo de $1,340 (iba en ${medio})`);
+  assert.equal(fin, 1340);
+  assert.ok(dibuja);
+});
+
+await prueba('cerrar el día: hoja con total, locales y AGI', async () => {
+  const { ctx, page } = await openApp(browser, url, { data: seedConVentas() });
+  await page.click('text=Cerrar el día');
+  await page.waitForSelector('#sheet.open .dia');
+  const txt = (await page.textContent('#sheet .dia')).replace(/\s+/g, ' ');
+  await ctx.close();
+  assert.ok(txt.includes('$1,340'), txt);
+  assert.ok(txt.includes('Morelos') && txt.includes('Carrillo') && txt.includes('Roble'), txt);
+  assert.ok(txt.includes('más vendió fue Morelos'), txt);
+});
+
+await prueba('Roble: al mover gorras, los lugares nuevos caen; otros ingresos reparte la barra AGI', async () => {
+  const { ctx, page } = await openApp(browser, url);
+  await page.evaluate(() => go('stock'));
+  await page.evaluate(() => { $('#mvT').value = 'normal'; $('#mvFrom').value = 'bodega'; $('#mvTo').value = 'R'; $('#mvQty').value = '3'; mover(); });
+  const caen = await page.locator('.slots i.cae').count();
+  await page.evaluate(() => go('otros'));
+  await page.fill('#oPrice', '100'); await page.fill('#oA', '20'); await page.fill('#oI', '30');
+  const anchos = await page.$$eval('#oBar i', is => is.map(i => i.style.width));
+  await ctx.close();
+  assert.equal(caen, 3);
+  assert.deepEqual(anchos, ['20%', '50%', '30%']);
+});
+
+await prueba('con "reducir movimiento" no hay confeti, ni ticket volando, ni fundido', async () => {
+  const data = seed(); data.settings = { meta: { dia: 50, mes: 0 } };
+  const { ctx, page } = await openApp(browser, url, { data });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await cobrar(page, N1, 1);
+  const extra = await page.locator('.confeti, .tkfly, .okmark').count();
+  await page.click('.locs button:has-text("Roble")');
+  const fundido = await page.locator('.hero-from').count();
+  await ctx.close();
+  assert.equal(extra, 0);
+  assert.equal(fundido, 0);
+});
+
 /* ---------- 2 y 3. Panel: solo meses, AGI por tipo y por local ---------- */
 
 await prueba('el panel solo muestra meses (sin semana, sin "todo", sin últimos 7 días)', async () => {
