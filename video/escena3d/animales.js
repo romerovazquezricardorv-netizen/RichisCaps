@@ -1383,7 +1383,7 @@ const SCENES = {
     else ele(DUO2, 0.5, -0.2);
     dog4.visible = true; dog4.scale.setScalar(0.6); A(dog4, -0.2, 0.18, 0, DUO3); dog4.rotation.y = -0.4; dog4.userData.tail.rotation.x = 0.4 * Math.sin(T * 10);
     if (t > tc - 0.3) { bud(you, 0.9, 0.3, 0.32, T, { look: [-0.6, 0.2], rotY: -0.5, mood: 'o', mouthOpen: 0.5 }, DUO3); }
-    return splitShot('a2', 'a3', 7.2, 0.8);
+    return splitShot('a2', 'a3', 7.8, 0.8);
   },
   perro(t, d, cue, T) {
     const tc = cue.celulas ?? d * 0.25, tdi = cue.dias ?? d * 0.55, te = cue.enfermedades ?? d * 0.85;
@@ -1425,7 +1425,7 @@ const SCENES = {
     const tr = cue.ratas ?? d * 0.3, tm = cue.minas ?? d * 0.65;
     ped(DUO2);
     dirt.visible = true; A(dirt, 0, 0.18, 0);
-    if (t > tr - 0.3) { const k = clamp((t - tr) / 3); rat5.visible = true; rat5.scale.setScalar(0.6); A(rat5, lerp(-1.0, 0.1, k), 0.33, 0.2); }
+    if (true) { const k = clamp((t - tr) / 3); rat5.visible = true; rat5.scale.setScalar(0.6); A(rat5, lerp(-1.0, 0.1, k), 0.33, 0.2); }
     if (t > tm - 0.3) { P(mine5, t, tm - 0.3, 1.0); A(mine5, 0.75, 0.33, 0.2); check.visible = true; check.scale.setScalar(0.3); A(check, 0.75, 1.1, 0.4); setConfetti(DUO2.clone().add(V(0, -4.4, 0)), t, tm); }
     return shot('a7', 7.0, 1.0);
   },
