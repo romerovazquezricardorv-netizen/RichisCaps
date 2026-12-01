@@ -47,12 +47,32 @@ await prueba('sin scroll horizontal a 360, 390 y 412 px (con ventas y ticket lle
 await prueba('Hoy tiene tres apartados separados: $89, promo $170 y premium $185', async () => {
   const { ctx, page } = await openApp(browser, url);
   const n = await page.locator('.prod').count();
-  const t1 = await page.textContent('.prod.n1 .pi b'), t2 = await page.textContent('.prod.n2 .pi b'), t3 = await page.textContent('.prod.p .pi b');
+  const txt = sel => page.textContent(sel).then(x => x.replace(/\s+/g, ' '));
+  const t1 = await txt('.prod.n1 .ph'), t2 = await txt('.prod.n2 .ph'), t3 = await txt('.prod.p .ph');
   await ctx.close();
   assert.equal(n, 3);
   assert.ok(t1.includes('$89'), t1);
   assert.ok(t2.includes('$170'), t2);
   assert.ok(t3.includes('$185'), t3);
+});
+
+await prueba('switch de temporada en el encabezado (solo en Hoy) y la fecha al centro', async () => {
+  const { ctx, page, errors } = await openApp(browser, url);
+  const antes = [await page.getAttribute('#seasonSw', 'aria-checked'), await page.textContent('.prod.n1 .pprice')];
+  await page.click('#seasonSw');
+  const despues = [await page.getAttribute('#seasonSw', 'aria-checked'), await page.textContent('.prod.n1 .pprice'), await page.textContent('#seasonSw')];
+  const centro = await page.evaluate(() => { const r = $('#subtitle').getBoundingClientRect(), h = $('header').getBoundingClientRect(); return [r.left > h.width * .2, r.right < h.width * .8]; });
+  await page.evaluate(() => go('panel'));
+  const enPanel = await page.isVisible('#seasonSw');
+  const d = await readData(page);
+  await ctx.close();
+  assert.deepEqual(antes, ['false', '$89']);
+  assert.deepEqual(despues.slice(0, 2), ['true', '$95']);
+  assert.ok(despues[2].includes('alta'), despues[2]);
+  assert.deepEqual(centro, [true, true]);
+  assert.equal(enPanel, false);
+  assert.equal(d.settings.season, 'alta');
+  assert.deepEqual(errors, []);
 });
 
 await prueba('gorra $89: cuesta $89 (A 50 · G 9 · I 30) y descuenta 1 del local', async () => {
