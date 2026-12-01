@@ -25,8 +25,7 @@ const DEFAULTS = {
     cap: { R: 5 },             // espacio para exhibir gorras (Roble es chico)
     meta: { dia: 0, mes: 0 },  // metas de venta en pesos (0 = sin meta)
     otrosAgi: { A: 56, I: 34 }, // otros ingresos: % del total a Ahorro e Inversión (como la gorra de $89: 50 y 30)
-    nombre: '',                // para el saludo de Hoy
-    sonido: true,              // sonido de caja al cobrar
+    sonido: true,              // sonido suave al cobrar
     prices: {
       normal: { one: 89, two: 170 },
       alta:   { one: 95, two: 180 },
@@ -46,8 +45,7 @@ const DEFAULTS = {
   sales: [],   // {id,tk,date,loc,kind,k,n,pm,qty,total,A,G,I,cost,season}  kind: one|two|prem · k: cuántas de ese tipo
   buys: [],    // {id,date,type,qty,unitCost,prevCost}
   otros: [],   // otros ingresos: {id,date,name,qty,price,cost,total,costT,A,G,I}  price y cost son por pieza
-  meta: { lastBackup: null },
-  logros: null   // {id: fecha}; null = aún no se revisan (la primera vez se marcan sin festejo)
+  meta: { lastBackup: null }
 };
 
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -198,12 +196,8 @@ function render() {
   const sw = $('#seasonSw'), alta = S.settings.season === 'alta';      // switch de temporada (solo en Hoy)
   sw.hidden = tab !== 'hoy'; sw.classList.toggle('on', alta); sw.setAttribute('aria-checked', alta);
   sw.querySelector('.tsw-l').innerHTML = alta ? '<span class="tl">Temp. alta</span><span class="ts">Alta</span>' : '<span class="tl">Temp. normal</span><span class="ts">Normal</span>';
-  // color de fondo: el del local en Hoy (dorado si es temporada alta) y uno propio en cada sección
-  const b = document.body;
-  b.dataset.tint = tab === 'hoy' ? saleLoc : tab; b.classList.toggle('alta', tab === 'hoy' && alta);
   $('#view').innerHTML = VIEWS[tab]();
   if (fxNums) { fxNums = false; contarTodo($('#view')); }
-  revisaLogros();
   if (tab === 'otros') { autoNota(); pintaBarra(); }
   renderTicket();
   updateNet();
@@ -275,62 +269,6 @@ const swRow = (inner, del) => `<div class="srow sw"><div class="swin">${inner}</
   };
   document.addEventListener('pointerup', end);
   document.addEventListener('pointercancel', end);
-}
-
-/* ---------- logros ----------
-   Se revisan en cada render; al ganar uno sale una insignia arriba con confeti.
-   La primera vez (datos que ya existían) se marcan sin festejo. */
-const LOGROS = [
-  ['primera', '🎉', 'Primera venta', 'Registraste tu primera gorra', () => S.sales.length > 0],
-  ['g50', '🧢', '50 gorras', 'Vendiste 50 gorras', () => gorrasVendidas() >= 50],
-  ['g100', '💯', '100 gorras', 'Vendiste 100 gorras', () => gorrasVendidas() >= 100],
-  ['g500', '🏆', '500 gorras', 'Vendiste 500 gorras', () => gorrasVendidas() >= 500],
-  ['dia1k', '💵', 'Día de $1,000', 'Un día con $1,000 o más', () => Object.values(agg(d => d)).some(o => o.total >= 1000)],
-  ['dia3k', '🔥', 'Día de $3,000', 'Un día con $3,000 o más', () => Object.values(agg(d => d)).some(o => o.total >= 3000)],
-  ['mes20k', '🚀', 'Mes de $20,000', 'Un mes con $20,000 o más', () => Object.values(agg(monthKey)).some(o => o.total >= 20000)],
-  ['meta', '🎯', 'Meta del día', 'Llegaste a tu meta del día', () => !!S.settings.meta.dia && Object.values(agg(d => d)).some(o => o.total >= S.settings.meta.dia)],
-  ['racha7', '📅', 'Racha de 7 días', 'Vendiste 7 días seguidos', () => racha() >= 7],
-  ['roble', '🌳', 'Roble lleno', 'Llenaste los lugares de Roble', () => inLoc('R') >= S.settings.cap.R],
-  ['tres', '🏪', 'Los tres locales', 'Vendiste en Morelos, Carrillo y Roble el mismo día', () => {
-    const m = {}; S.sales.forEach(s => (m[s.date] = m[s.date] || new Set()).add(s.loc)); return Object.values(m).some(x => x.size >= 3); }],
-  ['otros', '🛍️', 'Más que gorras', 'Registraste un otro ingreso', () => S.otros.length > 0],
-];
-const gorrasVendidas = () => S.sales.reduce((a, s) => a + s.qty, 0);
-function racha() {                           // días seguidos con ventas, contando hacia atrás desde hoy (o ayer)
-  const dias = new Set(S.sales.map(s => s.date)); let d = new Date(), n = 0;
-  if (!dias.has(fmt(d))) d.setDate(d.getDate() - 1);
-  while (dias.has(fmt(d))) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
-function revisaLogros() {
-  const nuevos = LOGROS.filter(([id, , , , ok]) => !(S.logros && S.logros[id]) && ok());
-  if (!S.logros) { S.logros = {}; nuevos.forEach(([id]) => S.logros[id] = todayStr()); save(); return; }
-  if (!nuevos.length) return;
-  nuevos.forEach(([id]) => S.logros[id] = todayStr()); save();
-  const [, ic, nom] = nuevos[0];
-  const el = document.createElement('div'); el.className = 'logro'; el.setAttribute('role', 'status');
-  el.innerHTML = `<span class="li">${ic}</span><span><small>¡Logro desbloqueado!</small><b>${nom}</b></span>`;
-  document.body.append(el); confeti(); buzz([12, 40, 12]);
-  setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3100);
-}
-function logrosHTML() {
-  const n = LOGROS.filter(([id]) => S.logros && S.logros[id]).length;
-  return `<section class="list"><h2>Logros <span class="pill">${n} de ${LOGROS.length}</span></h2><div class="badges">${LOGROS.map(([id, ic, nom, desc]) => {
-    const f = S.logros && S.logros[id];
-    return `<div class="badge-l ${f ? 'ok' : ''}" title="${desc}"><span class="li">${f ? ic : '🔒'}</span><b>${nom}</b><small>${f ? dateLabel(f) : desc}</small></div>`;
-  }).join('')}</div></section>`;
-}
-
-/* ---------- brillo al inclinar el celular (o mover el mouse) ---------- */
-{
-  let pend = false, gx = 0, gy = 0;
-  const pon = () => { pend = false; document.documentElement.style.setProperty('--gx', gx.toFixed(3)); document.documentElement.style.setProperty('--gy', gy.toFixed(3)); };
-  const mueve = (x, y) => { gx = Math.max(-1, Math.min(1, x)); gy = Math.max(-1, Math.min(1, y)); if (!pend && motion()) { pend = true; requestAnimationFrame(pon); } };
-  addEventListener('deviceorientation', e => { if (e.gamma != null) mueve(e.gamma / 35, (e.beta - 45) / 35); });
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mueve(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); });
-  // iPhone pide permiso para leer la inclinación: se pide al primer toque
-  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')
-    addEventListener('pointerup', () => DeviceOrientationEvent.requestPermission().catch(() => {}), { once: true });
 }
 
 /* ---------- componentes ---------- */
@@ -432,8 +370,6 @@ function hoy() {
       <div class="locs" style="--i:${STORES.indexOf(locFrom || saleLoc)}"><span class="ll" aria-hidden="true"></span>
         ${STORES.map(l => `<button class="${saleLoc === l ? 'on' : ''}" onclick="setLoc('${l}')">${LOC[l]}</button>`).join('')}
       </div>
-      ${st.season === 'alta' ? '<span class="chispas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ''}
-      ${saleDate ? '' : `<p class="saludo">${saludo()}</p>`}
       <p class="hl">${saleDate ? 'Ventas del ' + dateLabel(saleDate) : 'Registrado hoy'}</p>
       <div class="big num" id="dayTotal">${money(dayAll.total)}</div>
       <p class="hs">${dayAll.qty} ${plural(dayAll.qty, 'gorra', 'gorras')} · aquí ${money(sum(mine).total)} · ${others}</p>
@@ -463,16 +399,6 @@ function hoy() {
       Cerrar el día</button>
 
     ${acc('Registrar ventas de otro día', `<input type="date" value="${curDate()}" max="${todayStr()}" onchange="setDate(this.value)">`)}`;
-}
-function saludo() {                         // "Buenas tardes, Richi 👋 · Vas al 72 % de tu meta"
-  const h = new Date().getHours(), n = (S.settings.nombre || '').trim();
-  const hola = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + (n ? ', ' + esc(n) : '') + ' 👋';
-  const dia = sum(S.sales.filter(s => s.date === todayStr())), meta = S.settings.meta.dia;
-  const frase = meta && dia.total >= meta ? '¡Meta del día lograda! 🎉'
-    : meta ? `Vas al ${Math.floor(dia.total / meta * 100)} % de tu meta`
-    : dia.qty ? `Llevas ${dia.qty} ${plural(dia.qty, 'gorra', 'gorras')} hoy`
-    : '¡A vender!';
-  return `${hola} <span>· ${frase}</span>`;
 }
 let heroFrom = null, locFrom = null;         // local anterior: el color se funde y la cápsula se desliza
 function metaBar(v, meta, de) {              // barra de meta (día en Hoy, mes en Panel)
@@ -625,8 +551,6 @@ function panel() {
     ${STORES.map(l => scope(l, LOC[l], list.filter(s => s.loc === l), true)).join('')}
 
     <section class="list"><h2>Últimos 6 meses</h2>${chartMonths(mo)}</section>
-
-    ${logrosHTML()}
 
     <section class="list"><h2>Cada mes</h2>${months}</section>`;
 }
@@ -899,9 +823,7 @@ function ajustes() {
       </div>
       <label>Avisar inventario bajo desde (gorras en total por calidad)</label>
       <input id="low" type="number" inputmode="numeric" value="${st.low}">
-      <label>Tu nombre (para el saludo de Hoy)</label>
-      <input id="nombre" type="text" autocomplete="given-name" placeholder="Por ejemplo, Richi" value="${esc(st.nombre || '')}">
-      <label class="chk"><input id="sonido" type="checkbox" ${st.sonido ? 'checked' : ''}> Sonido de caja al cobrar</label>
+      <label class="chk"><input id="sonido" type="checkbox" ${st.sonido ? 'checked' : ''}> Sonido suave al cobrar</label>
       <label>Espacio en Roble (gorras que caben exhibidas)</label>
       <input id="capR" type="number" inputmode="numeric" value="${st.cap.R}">
       <div class="grid2">
@@ -982,20 +904,20 @@ function cobrar() {
   cart1 = cart2 = cartP = 0;
   save(); render(); buzz(18);
   festejo(tkRect, antes, antes + total);
-  if (S.settings.sonido) cajaRegistradora();
+  if (S.settings.sonido) sonidoCobro();
   toast(`Cobrado ${money(total)} · ${LOC[saleLoc]}`, { label: 'Deshacer', fn: `undoSale('${tk}')` });
 }
 
 let audioCtx = null;
-function cajaRegistradora() {                 // "¡clin-clin!" hecho con el sintetizador del navegador (sin archivos)
+function sonidoCobro() {                      // "tin" corto y suave, hecho con el sintetizador del navegador (sin archivos)
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     const c = audioCtx, t = c.currentTime;
-    [[1568, 0], [2093, .09]].forEach(([f, d]) => {
+    [[1046.5, 0, .05], [1568, .07, .035]].forEach(([f, d, v]) => {   // do y sol, uno tras otro
       const o = c.createOscillator(), g = c.createGain();
-      o.type = 'triangle'; o.frequency.value = f;
-      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.18, t + d + .01); g.gain.exponentialRampToValueAtTime(.001, t + d + .45);
-      o.connect(g).connect(c.destination); o.start(t + d); o.stop(t + d + .5);
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(v, t + d + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d + .28);
+      o.connect(g).connect(c.destination); o.start(t + d); o.stop(t + d + .3);
     });
   } catch (e) {}
 }
@@ -1100,7 +1022,6 @@ function saveSettings() {
   st.cap.R = Math.max(1, Math.floor(num('#capR')) || 1);
   st.meta = { dia: Math.max(0, Math.floor(num('#metaD'))), mes: Math.max(0, Math.floor(num('#metaM'))) };
   st.otrosAgi = { A: num('#oPA'), I: num('#oPI') };
-  st.nombre = $('#nombre').value.trim().slice(0, 24);
   st.sonido = $('#sonido').checked;
   save(); toast('Ajustes guardados'); render();
 }
