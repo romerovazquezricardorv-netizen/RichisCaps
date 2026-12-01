@@ -240,6 +240,31 @@ await prueba('otros ingresos: el AGI se calcula solo con el monto, se puede camb
   assert.deepEqual(errors, []);
 });
 
+await prueba('panel: Ingresos del mes y su AGI suman gorras + otros ingresos; también la gráfica y la lista de meses', async () => {
+  const data = seedConVentas(), h = ymd(new Date());
+  data.otros = [{ id: 'o1', date: h, name: 'Cartera', qty: 1, price: 250, cost: 120, total: 250, costT: 120, A: 140, G: 25, I: 85 }];
+  const { ctx, page, errors } = await openApp(browser, url, { data });
+  await page.evaluate(() => go('panel'));
+  const lg = (await page.$$eval('.hero.dark .lg b', bs => bs.map(b => b.textContent))).map(dinero);
+  const r = {
+    total: dinero(await page.textContent('.hero.dark .big')),
+    split: (await page.textContent('.hero.dark .hsplit')).replace(/\s+/g, ' ').trim(),
+    gorras: await page.textContent('.donut text'),
+    costo: dinero(await page.textContent('.kv:has-text("Costo de lo vendido") b')),
+    mes: dinero(await page.textContent('.mrow.sel .amt')),
+    barra: await page.getAttribute('.col.sel', 'aria-label')
+  };
+  await ctx.close();
+  assert.equal(r.total, 1590);                                 // 1340 de gorras + 250 de otros
+  assert.deepEqual(lg, [750 + 140, 140 + 25, 450 + 85]);       // AGI de gorras + AGI de la cartera
+  assert.equal(r.split, 'Gorras $1,340 · Otros ingresos $250');
+  assert.equal(r.gorras, '12');                                // la dona sigue contando solo gorras
+  assert.equal(r.costo, 432 + 120);
+  assert.equal(r.mes, 1590);
+  assert.ok(r.barra.includes('$1,590'), r.barra);
+  assert.deepEqual(errors, []);
+});
+
 await prueba('Ajustes: los % del AGI automático de Otros ingresos se guardan y se usan', async () => {
   const { ctx, page } = await openApp(browser, url);
   await page.evaluate(() => go('ajustes'));
@@ -278,7 +303,7 @@ await prueba('otros ingresos: pide producto y precio, y no deja que A + I pasen 
   assert.deepEqual(d.otros || [], []);
 });
 
-await prueba('otros ingresos: lo más vendido aparece arriba y se llena al tocarlo; el panel lo suma aparte', async () => {
+await prueba('otros ingresos: lo más vendido aparece arriba y se llena al tocarlo; el panel lo suma', async () => {
   const data = seed(), h = ymd(new Date());
   data.otros = [
     { id: 'o1', date: h, name: 'Llavero', qty: 2, price: 50, cost: 20, total: 100, costT: 40, A: 20, G: 50, I: 30 },
@@ -296,7 +321,7 @@ await prueba('otros ingresos: lo más vendido aparece arriba y se llena al tocar
   assert.deepEqual(frec, ['Llavero', 'Gorra bordada']);
   assert.deepEqual(lleno, ['Llavero', '1', '55', '20', '31', '19']);  // precio y costo de la última vez; AGI automático (56 % y 34 % de $55)
   assert.equal(panelOtros, 405);
-  assert.equal(heroGorras, 0);                                 // los ingresos de gorras no cambian
+  assert.equal(heroGorras, 405);                               // Ingresos del mes = gorras ($0) + otros ($405)
   assert.deepEqual(errors, []);
 });
 

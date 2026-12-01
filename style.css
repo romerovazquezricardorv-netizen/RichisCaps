@@ -150,6 +150,7 @@ h3{font-size:14px;margin:18px 0 6px;font-weight:800}
     radial-gradient(40% 50% at 55% 110%,rgba(255,190,70,.28),transparent 70%),rgba(14,14,20,.92);
   border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),0 16px 34px rgba(40,24,90,.22)}
 .hleft{min-width:0}
+.hsplit{margin:8px 0 0;font-size:12px;color:#b8bbc2}
 .hero.dark .big{font-size:38px}
 .donut{width:112px;height:112px;flex:none}
 .lg{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:13px;color:#d3d5db}
