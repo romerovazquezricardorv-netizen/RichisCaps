@@ -192,6 +192,9 @@ function render() {
   nav.style.setProperty('--i', TAB_ORDER.indexOf(tab));
   $('#title').textContent = TITLES[tab];
   $('#subtitle').textContent = longDate(todayStr());
+  const sw = $('#seasonSw'), alta = S.settings.season === 'alta';      // switch de temporada (solo en Hoy)
+  sw.hidden = tab !== 'hoy'; sw.classList.toggle('on', alta); sw.setAttribute('aria-checked', alta);
+  sw.querySelector('.tsw-l').innerHTML = alta ? '<span class="tl">Temp. alta</span><span class="ts">Alta</span>' : '<span class="tl">Temp. normal</span><span class="ts">Normal</span>';
   $('#view').innerHTML = VIEWS[tab]();
   if (fxNums) { fxNums = false; contarTodo($('#view')); }
   if (tab === 'otros') { autoNota(); pintaBarra(); }
@@ -333,10 +336,13 @@ function hoy() {
   const haveN = S.stock.normal[saleLoc], haveP = S.stock.premium[saleLoc];
   clampCart();
 
-  const prod = (key, name, desc, stockTxt, out, n) => `
-    <div class="prod ${key}">
-      ${tile(KEYK[key])}
-      <div class="pi"><b>${name}</b><span>${desc}</span></div>
+  const prod = (key, label, price, desc, stockTxt, out, n) => {
+    const name = `${label} ${price}`, l = line(KEYK[key], 1);
+    return `
+    <div class="prod ${key}${n ? ' sel' : ''}">
+      <div class="ph">${tile(KEYK[key])}
+        <div class="pi"><b>${label}</b><span>${desc}</span></div>
+        <span class="pprice num">${price}</span></div>
       <div class="pr">
         <small class="${out ? 'out' : ''}">${stockTxt}</small>
         <div class="step">
@@ -345,8 +351,12 @@ function hoy() {
           <button class="plus" aria-label="Agregar ${name}" onclick="cart('${key}',1)" ${room(key) < 1 ? 'disabled' : ''}>+</button>
         </div>
       </div>
-      <div class="pg"><span>Reparto de cada una</span>${agiLine(line(KEYK[key], 1))}</div>
+      <div class="pg" aria-label="Reparto de cada una: Ahorro ${money(l.A)}, Ganancia ${money(l.G)}, Inversión ${money(l.I)}">
+        <span class="mc a"><small>Ahorro</small>${money(l.A)}</span>
+        <span class="mc g"><small>Ganancia</small>${money(l.G)}</span>
+        <span class="mc i"><small>Inversión</small>${money(l.I)}</span></div>
     </div>`;
+  };
 
   const rows = mine.length ? mine.map(s => swRow(`${tile(s.kind, true)}<div><b>${saleName(s)}</b><small>${agiLine(s)}</small></div>
       <span class="amt num">${money(s.total)}</span>
@@ -369,19 +379,12 @@ function hoy() {
       <button class="ghost" onclick="setDate('')">Volver a hoy</button></div>` : ''}
 
     <section class="sheet">
-      <div class="season">
-        <span>Precios de</span>
-        <div class="pills">
-          <button class="${st.season === 'normal' ? 'on' : ''}" onclick="setSeason('normal')">Temporada normal</button>
-          <button class="${st.season === 'alta' ? 'on' : ''}" onclick="setSeason('alta')">Temporada alta</button>
-        </div>
-      </div>
-      <h2 class="ask">¿Qué se vendió en ${LOC[saleLoc]}?</h2>
-      ${prod('n1', `Gorra ${money(set.one)}`, '1 gorra normal',
+      <h2 class="ask">¿Qué se vendió en ${LOC[saleLoc]}?${st.season === 'alta' ? ' <span class="pill alta">Precios de temporada alta</span>' : ''}</h2>
+      ${prod('n1', 'Gorra', money(set.one), '1 gorra normal',
         haveN < 1 ? 'Sin existencias en ' + LOC[saleLoc] : `Quedan ${haveN} normales en ${LOC[saleLoc]}`, haveN < 1, cart1)}
-      ${prod('n2', `Promo ${money(set.two)}`, `2 gorras normales · ahorras ${money(2 * set.one - set.two)}`,
+      ${prod('n2', 'Promo', money(set.two), `2 gorras normales · ahorras ${money(2 * set.one - set.two)}`,
         haveN < 2 ? 'Sin existencias en ' + LOC[saleLoc] : `Alcanza para ${Math.floor(haveN / 2)} ${plural(Math.floor(haveN / 2), 'promo', 'promos')}`, haveN < 2, cart2)}
-      ${prod('p', `Premium ${money(pr.premium)}`, '1 gorra premium',
+      ${prod('p', 'Premium', money(pr.premium), '1 gorra premium',
         haveP < 1 ? 'Sin existencias en ' + LOC[saleLoc] : `Quedan ${haveP} en ${LOC[saleLoc]}`, haveP < 1, cartP)}
     </section>
 
@@ -847,7 +850,7 @@ function ajustes() {
 const VIEWS = { hoy, panel, stock, ventas, otros, ajustes };
 
 /* ---------- acciones: ticket y venta ---------- */
-function setSeason(v) { S.settings.season = v; save(); render(); }
+function setSeason(v) { S.settings.season = v; save(); render(); buzz(8); }
 // La app va siempre en modo claro, aunque el celular esté en oscuro.
 function applyTheme() {
   document.documentElement.dataset.theme = 'light';

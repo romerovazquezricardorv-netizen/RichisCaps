@@ -20,7 +20,9 @@
   <img src="icon-192.png" alt="">
   <h1 id="title">Hoy</h1>
   <p id="subtitle"></p>
-  <div class="hr"><span id="netBadge" class="badge off" hidden>Sin conexión</span></div>
+  <div class="hr"><span id="netBadge" class="badge off" hidden>Sin conexión</span>
+    <button id="seasonSw" class="tsw" role="switch" aria-checked="false" aria-label="Precios de temporada alta" hidden
+      onclick="setSeason(S.settings.season === 'alta' ? 'normal' : 'alta')"><span class="tsw-l">Temp. normal</span><span class="tsw-t"><i></i></span></button></div>
 </header>
 <main id="view"></main>
 <div id="ticket" hidden></div>
