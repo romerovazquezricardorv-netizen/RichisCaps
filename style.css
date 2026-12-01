@@ -564,3 +564,32 @@ main>.meta-bar.ok .mb-r i{background:linear-gradient(90deg,#7fe6b6,var(--A))}
 /* fondo vivo: las manchas de color se mueven muy despacio detrás del vidrio */
 body::before{inset:-12%;animation:deriva 38s ease-in-out infinite alternate}
 @keyframes deriva{0%{transform:none}50%{transform:translate3d(3%,-2%,0) rotate(4deg) scale(1.04)}100%{transform:translate3d(-3%,2%,0) rotate(-3deg) scale(1.02)}}
+
+/* =========================================================
+   Encabezado y barra de abajo: vidrio líquido más claro
+   Menos opacos (se ve más lo de atrás), desenfoque más fino con más color,
+   brillo arriba, borde de luz por dentro y un leve reflejo de color en las orillas.
+   ========================================================= */
+:root{--bar-glass:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.14) 55%,rgba(255,255,255,.22));
+  --frost-liquid:blur(14px) saturate(2.3) brightness(1.06) contrast(1.02)}
+header{background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.26) 60%,rgba(255,255,255,.34));-webkit-backdrop-filter:var(--frost-liquid);backdrop-filter:var(--frost-liquid);
+  border-bottom:1px solid rgba(255,255,255,.65);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.35),0 1px 0 rgba(24,18,48,.05),0 8px 24px rgba(60,40,100,.08)}
+header::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(105deg,rgba(255,255,255,.45),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 70%,rgba(255,255,255,.22))}
+header h1{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+#subtitle{color:#4a4d55;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+
+nav{background:var(--bar-glass);-webkit-backdrop-filter:var(--frost-liquid);backdrop-filter:var(--frost-liquid);
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.45),
+    inset 1.5px 0 0 rgba(255,140,180,.22),inset -1.5px 0 0 rgba(90,215,170,.22),
+    inset 0 0 22px rgba(255,255,255,.28),
+    0 18px 40px rgba(60,40,100,.18),0 2px 6px rgba(60,40,100,.08)}
+nav::after{content:"";position:absolute;left:10%;right:10%;top:2px;height:45%;border-radius:30px 30px 60% 60%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));opacity:.55}
+nav button{color:#4a4d55;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+nav button.on{text-shadow:none}
+nav .lens{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.5));
+  box-shadow:inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.6),var(--fringe),
+    0 6px 16px rgba(60,40,100,.18),0 1px 2px rgba(60,40,100,.12)}
