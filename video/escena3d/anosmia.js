@@ -1370,7 +1370,7 @@ const calN = add(grp(mesh(new THREE.BoxGeometry(0.8, 0.9, 0.08), 0xffffff, 0, 0.
 const tagMeses = cartel(['2 VECES AL DÍA', 'POR MESES'], 1.3, 0.7);
 const steth = add(grp(mesh(new THREE.TorusGeometry(0.35, 0.03, 6, 20, Math.PI), 0x2a2a3a, 0, 0, 0).rotateZ(Math.PI), mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 14), 0xb0b0c0, 0.05, -0.55, 0.05, { metalness: 0.6 }).rotateX(Math.PI / 2)));
 const crossN = add(grp(mesh(new THREE.BoxGeometry(0.5, 0.15, 0.1), 0xe02a4a), mesh(new THREE.BoxGeometry(0.15, 0.5, 0.1), 0xe02a4a)));
-function muteOn(b, s) { muteN.visible = true; muteN.scale.setScalar(s * 0.9); muteN.position.copy(b.position).add(V(0, 1.45 * s + b.userData.body.position.y * s, 0.65 * s)); }
+function muteOn(b, s) { muteN.visible = true; muteN.scale.setScalar(s * 0.55); muteN.position.copy(b.position).add(V(0, 1.3 * s + b.userData.body.position.y * s, 0.85 * s)); }
 const SCENES = {
   gancho(t, d, cue, T) {
     const tp = cue.perfume ?? d * 0.6, tc = cue.cafe ?? d * 0.85;
@@ -1397,7 +1397,7 @@ const SCENES = {
     if (t > tb - 0.4) { P(trash, t, tb - 0.4, 0.7); A(trash, 0.3, 0.18, 0.2, DUO3); setStink(t, DUO3.clone().add(V(0.3, 0.8, 0.2)), tb - 0.3, 0.3); }
     else { coffeeN.visible = true; }
     bud(pal, -0.5, 0.3, 0.42, T, { look: [0.6, 0.2], rotY: 0.4, mood: 'frown', brow: 0.8, eye: 0.7, shake: t > tb - 0.3 ? T : 0 }, DUO3);
-    return splitShot('n4', 'n3', 7.2, 0.8);
+    return splitShot('n4', 'n3', 7.8, 0.8);
   },
   sabor(t, d, cue, T) {
     const ts = cue.sabe ?? d * 0.15, to = cue.olor ?? d * 0.35, td = cue.dulce ?? d * 0.55, tq = cue.deque ?? d * 0.88;

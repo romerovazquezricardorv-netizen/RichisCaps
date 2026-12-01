@@ -1389,8 +1389,8 @@ const SCENES = {
     ped(DUO2);
     if (t < ts - 0.3) { sleeper(T); if (t > tn - 0.3) { check.visible = true; check.scale.setScalar(0.3); A(check, -0.8, 1.4, 0.4); } return shot('d1', 7.2, 1.0); }
     const j = t > tb - 0.3 ? 0.6 * Math.max(0, Math.sin(clamp((t - tb + 0.3) / 0.6) * Math.PI)) : 0; sleeper(T, DUO2, t > tb - 0.3, j);
-    alarm5.visible = true; alarm5.scale.setScalar(0.7); A(alarm5, 0.7, 1.9, -0.3); alarm5.rotation.z = 0.1 * Math.sin(T * 40);
-    ringW.forEach((r, i) => { const a = (T * 1.5 + i / 3) % 1; r.visible = true; r.scale.setScalar(0.4 + a * 1.2); r.material.opacity = 1 - a; A(r, 0.7, 1.8, -0.3); });
+    alarm5.visible = true; alarm5.scale.setScalar(0.7); A(alarm5, 0.8, 1.55, -0.3); alarm5.rotation.z = 0.1 * Math.sin(T * 40);
+    ringW.forEach((r, i) => { const a = (T * 1.5 + i / 3) % 1; r.visible = true; r.scale.setScalar(0.4 + a * 1.2); r.material.opacity = 1 - a; A(r, 0.8, 1.45, -0.3); });
     return shot('d5', 7.2, 1.0);
   },
   nariz(t, d, cue, T) {
@@ -1418,7 +1418,7 @@ const SCENES = {
     bed5.visible = true; // segunda cama no hay: el de abajo con huevo y nube verde
     bud(pal, 0, 0.0, 0.45, T, { look: [0, 0.3], mood: 'frown', brow: 0.8, blink: 0.06 }, DUO3);
     egg.visible = true; egg.scale.setScalar(0.7); A(egg, 0.75, 0.5, 0.3, DUO3); setStink(t, DUO3.clone().add(V(0.6, 0.9, 0.2)), tr + 0.3, 0.3);
-    return splitShot('d8', 'd7', 7.2, 0.8);
+    return splitShot('d8', 'd7', 8.0, 0.8);
   },
   memoria(t, d, cue, T) {
     const ta = cue.aprendieron ?? d * 0.25, to = cue.olian ?? d * 0.55, tm = cue.mejor ?? d * 0.85;

@@ -1372,7 +1372,7 @@ const SCENES = {
   miasma(t, d, cue, T) {
     const ta = cue.apestoso ?? d * 0.3, tm = cue.miasma ?? d * 0.55, te = cue.enfermar ?? d * 0.8;
     ped(DUO2);
-    setStink(t, DUO2.clone().add(V(-0.3, 1.2, -0.3)), ta - 0.3, 0.6);
+    setStink(t, DUO2.clone().add(V(-0.3, 0.8, -0.3)), ta - 0.3, 0.5);
     if (t > te - 0.3) bud(you, 0.75, 0.6, 0.4, T, { look: [-0.6, 0.4], rotY: -0.5, mood: 'frown', brow: 0.8, eye: 0.6, shake: T });
     else bud(you, 0.75, 0.6, 0.4, T, { look: [-0.6, 0.4], rotY: -0.5, mood: 'o', mouthOpen: 0.6 });
     return shot('x2', 7.2, 1.2);
@@ -1380,7 +1380,7 @@ const SCENES = {
   pico(t, d, cue, T) {
     const th = cue.hierbas ?? d * 0.3, tf = cue.filtro ?? d * 0.85;
     ped(DUO2);
-    beak5.visible = true; beak5.scale.setScalar(1.3); A(beak5, -0.2, 1.2, 0); beak5.rotation.y = -0.8 + 0.1 * Math.sin(T);
+    beak5.visible = true; beak5.scale.setScalar(1.3); A(beak5, -0.2, 1.0, 0); beak5.rotation.y = -0.8 + 0.1 * Math.sin(T);
     herbs.forEach((h, i) => { if (t < th - 0.3 + i * 0.15) return; h.visible = true; const k = clamp((t - th + 0.3 - i * 0.15) / 0.6); A(h, lerp(1.2, 0.3, k), lerp(1.8, 1.25, k) + (i % 3) * 0.05, lerp(0.5, 0.4, k)); h.rotation.y = T + i; });
     if (t > tf - 0.3) setPuffs(sailPx, T, DUO2.clone().add(V(-0.3, 1.3, 0.2)), 0.4, 0.6, 0.3, 6);
     return shot('x3', 6.8, 1.1);

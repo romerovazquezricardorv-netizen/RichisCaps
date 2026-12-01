@@ -1402,7 +1402,7 @@ const SCENES = {
   ultimo(t, d, cue, T) {
     const tq = cue.queso ?? d * 0.3, tp = cue.pies ?? d * 0.55, tg = cue.gimnasio ?? d * 0.85;
     ped(DUO2);
-    if (t > tq - 0.3) { P(cheese5, t, tq - 0.3, 0.9); A(cheese5, -0.5, 0.18, 0.3); }
+    if (true) { P(cheese5, t, 0.05, 0.9); A(cheese5, -0.5, 0.18, 0.3); }
     if (t > tp - 0.3) { P(sock5, t, tp - 0.3, 0.8); A(sock5, 0.25, 0.18, 0.3); setStink(t, DUO2.clone().add(V(-0.1, 0.9, 0.2)), tp - 0.2, 0.45); }
     if (t > tg - 0.3) { P(gymBag, t, tg - 0.3, 0.7); A(gymBag, 0.85, 0.18, -0.2); }
     bud(you, 0.9, 0.7, 0.32, T, { look: [-0.6, 0.2], rotY: -0.5, mood: t > tp - 0.3 ? 'frown' : 'o', brow: 0.8, shake: t > tp - 0.3 ? T : 0 });
@@ -1413,7 +1413,7 @@ const SCENES = {
     if (t < tp - 0.12) { ped(DUO2); ped(DUO3, true);
       globe5.visible = true; globe5.scale.setScalar(0.6); A(globe5, -0.3, 0.9, 0); globe5.rotation.y = T * 0.4; P(pctA, t, 0.2, 0.7); A(pctA, 0.75, 0.9, 0.3);
       bud(you, -0.3, 0.2, 0.42, T, { look: [0.5, 0.2], rotY: 0.3, mood: 'smile' }, DUO3); P(pctB, t, 0.4, 0.7); A(pctB, 0.75, 0.9, 0.3, DUO3); setHearts(t, DUO3.clone().add(V(-0.3, 1.0, 0.3)), 0.5, 3, 0.3);
-      return splitShot('v2', 'v7', 7.2, 0.8); }
+      return splitShot('v2', 'v7', 7.8, 0.8); }
     ped(DUO2);
     bud(you, -0.6, 0.3, 0.45, T, { look: [0.6, 0.2], rotY: 0.4, mood: 'smile' }); bud(pal, 0.6, 0.3, 0.45, T, { look: [-0.6, 0.2], rotY: -0.4, mood: t > tc - 0.3 ? 'frown' : 'smile', brow: t > tc - 0.3 ? 0.5 : 0 });
     if (t > tm - 0.3 && t < tc - 0.3) { P(molF, t, tm - 0.3, 0.4); A(molF, 0, 1.8, 0.2); molF.rotation.y = T; }
@@ -1423,7 +1423,7 @@ const SCENES = {
   perfume(t, d, cue, T) {
     ped(DUO2);
     shelfF.forEach((b, i) => { P(b, t, 0.05 + i * 0.08, 0.2); A(b, -0.9 + (i % 4) * 0.6, 0.18, 0.4 - Math.floor(i / 4) * 0.7); });
-    P(vanPod, t, 0.6, 0.8); A(vanPod, 0, 1.9, 0.3); vanPod.rotation.y = T;
+    P(vanPod, t, 0.6, 0.8); A(vanPod, 0, 1.4, 0.6); vanPod.rotation.y = T;
     return shot('v5', 7.4, 1.1);
   },
   final(t, d, cue, T) {

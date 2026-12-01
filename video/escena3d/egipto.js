@@ -1438,7 +1438,7 @@ const SCENES = {
     ped(DUO2); ped(DUO3, true);
     oldB.visible = true; oldB.scale.setScalar(0.8); A(oldB, -0.3, 0.18, 0); amph[0].visible = true; amph[0].scale.setScalar(0.6); A(amph[0], 0.5, 0.18, 0);
     modB.visible = true; modB.scale.setScalar(0.3); A(modB, -0.3, 0.18, 0, DUO3); spin(modB, T); cinnamon5[0].visible = true; cinnamon5[0].scale.setScalar(0.8); A(cinnamon5[0], 0.55, 0.3, 0.2, DUO3); cinnamon5[0].rotation.z = Math.PI / 2;
-    return splitShot('g5', 'g6', 7.0, 0.8);
+    return splitShot('g5', 'g6', 7.8, 0.8);
   },
   final(t, d, cue, T) {
     const tp = cue.pondrias ?? d * 0.3, tt = cue.tuyo ?? d * 0.75;
