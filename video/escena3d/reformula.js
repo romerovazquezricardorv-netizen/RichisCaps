@@ -1378,7 +1378,7 @@ const moneyR = cartel(['$ $ $ $', ''], 1.0, 0.55);
 const SCENES = {
   gancho(t, d, cue, T) {
     const ti = cue.igual ?? d * 0.4, tl = cue.loco ?? d * 0.85;
-    if (t < ti) { ped(DUO2); P(oldR, t, 0.05, 0.35); A(oldR, 0.45, 0.18, 0.2); spin(oldR, T); bud(you, -0.55, 0.3, 0.5, T, { look: [0.6, 0.2], rotY: 0.4, mood: 'smile', hop: hopF(T, 3, 0.08) }); setHearts(t, DUO2.clone().add(V(-0.55, 1.1, 0.3)), 0.3, 3, 0.3); return shot('r1', 7.0, 1.2); }
+    if (t < ti) { ped(DUO2); P(oldR, t, 0.05, 0.35); A(oldR, 0.45, 0.18, 0.2); spin(oldR, T); bud(you, -0.55, 0.3, 0.5, T, { look: [0.6, 0.2], rotY: 0.4, mood: 'smile', hop: hopF(T, 3, 0.08) }); setHearts(t, DUO2.clone().add(V(-0.55, 0.8, 0.3)), 0.3, 2, 0.25); return shot('r1', 7.0, 1.2); }
     ped(DUO2); ped(DUO3, true);
     oldR.visible = true; oldR.scale.setScalar(0.3); A(oldR, 0.3, 0.18, 0); setPuffs(oldP, T, DUO2.clone().add(V(0.3, 0.9, 0)), 0.4, 0.8, 0.4, 6);
     newR.visible = true; newR.scale.setScalar(0.3); A(newR, 0.3, 0.18, 0, DUO3); setPuffs(newP, T, DUO3.clone().add(V(0.3, 0.9, 0)), 0.4, 0.8, 0.4, 6);
@@ -1390,7 +1390,7 @@ const SCENES = {
     const tr = cue.receta ?? d * 0.5, ta = cue.avisarte ?? d * 0.85;
     ped(DUO2);
     P(recipe, t, 0.1, 0.9); A(recipe, -0.3, 1.0, 0.3); recipe.rotation.y = 0.15 * Math.sin(T);
-    if (t > tr - 0.3) { const k = Math.min(2, Math.floor((t - tr + 0.3) * 2)); showOne(ver, k, 0.7, 1.6, 0.3, 1); }
+    if (t > tr - 0.3) { const k = Math.min(2, Math.floor((t - tr + 0.3) * 2)); showOne(ver, k, 0.7, 1.3, 0.3, 0.9); }
     if (t > ta - 0.3) { bud(you, 0.8, 0.6, 0.32, T, { look: [-0.6, 0.3], rotY: -0.5, mood: 'o', mouthOpen: 0.7, eye: 1.3 }); }
     return shot('r3', 7.0, 1.1);
   },
@@ -1425,7 +1425,7 @@ const SCENES = {
     const tilt = t > tb - 0.3 ? -0.25 : (t > te - 0.3 ? 0.25 : 0); scaleR.rotation.z = 0;
     panL.visible = panR.visible = true; A(panL, -0.8, 1.15 - tilt, 0); A(panR, 0.8, 1.15 + tilt, 0);
     roseR.visible = true; roseR.scale.setScalar(0.45); A(roseR, -0.8, 1.35 - tilt, 0);
-    if (t > tdn - 0.3) { coinPile.visible = true; coinPile.scale.setScalar(t > tb - 0.3 ? 0.25 : 0.4); A(coinPile, 0.8, 1.2 + tilt, 0); }
+    if (t > tdn - 0.3) { coinPile.visible = true; coinPile.scale.setScalar(t > tb - 0.3 ? 0.15 : 0.22); A(coinPile, 0.75, 1.2 + tilt, 0); }
     if (t > tb - 0.3) { P(flaskR, t, tb - 0.3, 0.55); A(flaskR, -0.8, 1.2 - tilt, 0.3); roseR.visible = false; }
     return shot('r7', 7.0, 1.2);
   },

@@ -1418,7 +1418,7 @@ const SCENES = {
   otros(t, d, cue, T) {
     const ta = cue.almizcle ?? d * 0.35, tb = cue.ballena ?? d * 0.7;
     ped(DUO2);
-    if (t > ta - 0.3) { P(deerA, t, ta - 0.3, 0.8); A(deerA, -0.55, 0.18, 0.1); }
+    if (true) { P(deerA, t, 0.1, 0.8); A(deerA, -0.55, 0.18, 0.1); }
     if (t > tb - 0.3) { P(whaleA, t, tb - 0.3, 0.55); A(whaleA, 0.55, 0.5, 0.0); whaleA.rotation.y = -0.4; }
     return shot('y6', 7.2, 1.1);
   },

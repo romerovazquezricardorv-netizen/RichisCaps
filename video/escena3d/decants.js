@@ -1375,7 +1375,7 @@ const SCENES = {
     const tp = cue.poquito ?? d * 0.35, ta = cue.atomizador ?? d * 0.6, tdz = cue.diez ?? d * 0.85;
     ped(DUO2);
     bigK.visible = true; bigK.scale.setScalar(0.4); A(bigK, -0.55, 0.18, -0.1);
-    if (t > tp - 0.3) { const k = (T * 0.8) % 1; P(pipette5, t, tp - 0.3, 1.0); A(pipette5, lerp(-0.55, 0.45, Math.min(1, k * 1.5)), 1.55 + 0.2 * Math.sin(k * Math.PI), 0.2); pipette5.rotation.z = 0.3; }
+    if (t > tp - 0.3) { const k = (T * 0.8) % 1; P(pipette5, t, tp - 0.3, 1.0); A(pipette5, lerp(-0.55, 0.45, Math.min(1, k * 1.5)), 1.25 + 0.2 * Math.sin(k * Math.PI), 0.2); pipette5.rotation.z = 0.3; }
     if (t > ta - 0.3) { P(decants5[2], t, ta - 0.3, 1.2); A(decants5[2], 0.55, 0.18, 0.2); }
     if (t > tdz - 0.3) { P(tagMl, t, tdz - 0.3, 0.85); A(tagMl, 0.55, 1.15, 0.5); }
     return shot('k2', 7.0, 1.1);
