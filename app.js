@@ -142,13 +142,23 @@ function sum(list) {
     return a;
   }, Z());
 }
-function agg(keyFn) {
+function agg(keyFn) {                        // gorras + otros ingresos (qty cuenta solo gorras)
   const m = {};
   S.sales.forEach(s => {
     const k = keyFn(s.date), o = m[k] || (m[k] = Z());
     o.qty += s.qty; o.total += s.total; o.A += s.A; o.G += s.G; o.I += s.I; o.cost += s.cost || 0;
   });
+  S.otros.forEach(x => {
+    const k = keyFn(x.date), o = m[k] || (m[k] = Z());
+    o.total += x.total; o.A += x.A; o.G += x.G; o.I += x.I; o.cost += x.costT || 0;
+  });
   return m;
+}
+// Ingresos del mes: gorras + otros ingresos juntos (qty = solo gorras, para la dona)
+function mesTotal(mo) {
+  const g = sum(S.sales.filter(s => monthKey(s.date) === mo));
+  const x = sum(S.otros.filter(o => monthKey(o.date) === mo).map(o => ({ ...o, qty: 0, cost: o.costT })));
+  return { qty: g.qty, total: g.total + x.total, A: g.A + x.A, G: g.G + x.G, I: g.I + x.I, cost: g.cost + x.cost, gorras: g.total, otros: x.total };
 }
 
 /* ---------- estado de pantalla ---------- */
@@ -476,8 +486,8 @@ function otrosMes(mo) {                    // panel: otros ingresos del mes (apa
 
 function panel() {
   const now = monthKey(todayStr()), mo = curMo();
-  const firstSale = S.sales.reduce((m, s) => monthKey(s.date) < m ? monthKey(s.date) : m, now);
-  const list = S.sales.filter(s => monthKey(s.date) === mo), o = sum(list);
+  const firstSale = [...S.sales, ...S.otros].reduce((m, s) => monthKey(s.date) < m ? monthKey(s.date) : m, now);
+  const list = S.sales.filter(s => monthKey(s.date) === mo), o = mesTotal(mo);
   const low = TIPOS.filter(t => tot(t) <= S.settings.low);
 
   const lb = S.meta.lastBackup;
@@ -515,24 +525,25 @@ function panel() {
           <span><i class="g"></i>Ganancia <b data-n="${o.G}">${money(o.G)}</b></span>
           <span><i class="i"></i>Inversión <b data-n="${o.I}">${money(o.I)}</b></span>
         </div>
+        ${o.otros ? `<p class="hsplit">Gorras ${money(o.gorras)} · Otros ingresos ${money(o.otros)}</p>` : ''}
       </div>
       ${donut(o)}
     </section>
-    ${mo === now ? metaBar(o.total + sum(S.otros.filter(x => monthKey(x.date) === mo)).total, S.settings.meta.mes, 'del mes') : ''}
-    ${list.length ? '' : '<p class="empty">No hay ventas registradas en este mes.</p>'}
+    ${mo === now ? metaBar(o.total, S.settings.meta.mes, 'del mes') : ''}
+    ${o.total ? '' : '<p class="empty">No hay ventas registradas en este mes.</p>'}
     <button class="sharebtn" onclick="openSummary()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v7a1 1 0 001 1h12a1 1 0 001-1v-7"/></svg>
       Compartir resumen del mes</button>
 
     <section class="list"><h2>Margen del mes</h2>
       <div class="kv"><span>Ingresos</span><b class="num">${money(o.total)}</b></div>
-      <div class="kv"><span>Costo de las gorras vendidas</span><b class="num">${money(o.cost)}</b></div>
+      <div class="kv"><span>${o.otros ? 'Costo de lo vendido (gorras y otros)' : 'Costo de las gorras vendidas'}</span><b class="num">${money(o.cost)}</b></div>
       <div class="kv total"><span>Margen bruto${o.total ? ` (${Math.round(mp / o.total * 100)}%)` : ''}</span><b class="num">${money(mp)}</b></div>
     </section>
 
     ${otrosMes(mo)}
 
-    ${scope('all', 'AGI por tipo de venta', list, false)}
+    ${scope('all', 'Gorras por tipo de venta', list, false)}
     ${STORES.map(l => scope(l, LOC[l], list.filter(s => s.loc === l), true)).join('')}
 
     <section class="list"><h2>Últimos 6 meses</h2>${chartMonths(mo)}</section>
@@ -1062,7 +1073,7 @@ function txt(c, s, x, y, o = {}) {
 }
 
 async function summaryBlob(mo) {
-  const list = S.sales.filter(s => monthKey(s.date) === mo), o = sum(list), mp = o.total - o.cost;
+  const list = S.sales.filter(s => monthKey(s.date) === mo), o = mesTotal(mo), mp = o.total - o.cost;
   const W = 1080, PAD = 56, IW = W - PAD * 2;
   const LCOL = { M: '#c93a12', C: '#08788d', R: '#8a5a2c' };
   const scopes = [['all', 'Por tipo de venta', list, '#0c0c0d'], ...STORES.map(l => [l, LOC[l], list.filter(s => s.loc === l), LCOL[l]])];
@@ -1110,7 +1121,7 @@ async function summaryBlob(mo) {
   rr(c, PAD + 1, hy + 1, IW - 2, hh - 2, 48); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 2; c.stroke();
   txt(c, 'Ingresos del mes', PAD + 48, hy + 82, { s: 32, c: '#d3d5db' });
   txt(c, money(o.total), PAD + 48, hy + 205, { s: 128, w: 900, i: 1, c: '#fff' });
-  txt(c, `${o.qty} ${plural(o.qty, 'gorra', 'gorras')} · margen ${money(mp)}${o.total ? ` (${Math.round(mp / o.total * 100)} %)` : ''}`, PAD + 48, hy + 272, { s: 32, c: '#d3d5db' });
+  txt(c, `${o.qty} ${plural(o.qty, 'gorra', 'gorras')}${o.otros ? ` + otros ${money(o.otros)}` : ''} · margen ${money(mp)}${o.total ? ` (${Math.round(mp / o.total * 100)} %)` : ''}`, PAD + 48, hy + 272, { s: o.otros ? 28 : 32, c: '#d3d5db' });
   {
     const cx = W - PAD - 150, cy = hy + hh / 2, r = 92, tot = Math.max(1, Math.max(0, o.A) + Math.max(0, o.G) + Math.max(0, o.I));
     c.lineWidth = 34; c.lineCap = 'butt'; c.strokeStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
@@ -1221,7 +1232,7 @@ function compartirDia() {
 
 async function openSummary() {
   const mo = curMo();
-  if (!S.sales.some(s => monthKey(s.date) === mo)) return toast('No hay ventas en este mes');
+  if (!mesTotal(mo).total) return toast('No hay ventas en este mes');
   sbody.innerHTML = '<p class="sub wait">Preparando tu resumen…</p>';
   sheet.classList.add('open');
   const blob = await summaryBlob(mo);
