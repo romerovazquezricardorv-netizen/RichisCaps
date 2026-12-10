@@ -481,6 +481,117 @@ await prueba('sonido al cobrar: suena si está prendido y se apaga en Ajustes', 
   assert.deepEqual(errors, []);
 });
 
+/* ---------- Copia automática en GitHub (GitHub simulado) ---------- */
+
+// un GitHub de mentira: guarda el archivo y cuenta las subidas
+async function githubFalso(page, { privado = true } = {}) {
+  const gh = { puts: [], archivo: null, sha: null, auth: [] };
+  await page.route('https://api.github.com/**', async route => {
+    const req = route.request(), u = new URL(req.url());
+    gh.auth.push(req.headers()['authorization']);
+    if (u.pathname === '/repos/yo/gorv-respaldos') return route.fulfill({ json: { private: privado, full_name: 'yo/gorv-respaldos' } });
+    if (u.pathname.endsWith('/contents/gorv-respaldo.json')) {
+      if (req.method() === 'PUT') {
+        const b = JSON.parse(req.postData());
+        gh.puts.push(b); gh.archivo = Buffer.from(b.content, 'base64').toString('utf8'); gh.sha = 'sha' + gh.puts.length;
+        return route.fulfill({ json: { content: { sha: gh.sha } } });
+      }
+      if (!gh.archivo) return route.fulfill({ status: 404, json: { message: 'Not Found' } });
+      if ((req.headers()['accept'] || '').includes('raw')) return route.fulfill({ body: gh.archivo, contentType: 'application/json' });
+      return route.fulfill({ json: { sha: gh.sha } });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+  return gh;
+}
+async function activarNube(page) {
+  await page.evaluate(() => go('ajustes'));
+  await page.fill('#nOwner', 'yo'); await page.fill('#nRepo', 'gorv-respaldos'); await page.fill('#nToken', 'github_pat_prueba');
+  await page.click('button.primary:has-text("Activar")');
+  await page.waitForFunction(() => { const c = JSON.parse(localStorage.getItem('gorv_nube') || '{}'); return c.last && !c.pend; });
+}
+
+await prueba('copia automática: se activa, sube al cobrar y al mover, y no al cambiar ajustes', async () => {
+  const { ctx, page, errors } = await openApp(browser, url);
+  const gh = await githubFalso(page);
+  await activarNube(page);
+  const alActivar = gh.puts.length;
+  const estado = await page.textContent('#nubeEstado');
+  await page.evaluate(() => go('hoy'));
+  await cobrar(page, N1, 1);
+  await page.waitForTimeout(600);
+  const trasVenta = gh.puts.length, ventasEnGitHub = JSON.parse(gh.archivo).sales.length;
+  await page.evaluate(() => { go('stock'); $('#mvT').value = 'normal'; $('#mvFrom').value = 'bodega'; $('#mvTo').value = 'M'; $('#mvQty').value = '2'; mover(); });
+  await page.waitForTimeout(600);
+  const trasMover = gh.puts.length, morelos = JSON.parse(gh.archivo).stock.normal.M;
+  await page.evaluate(() => { go('ajustes'); $('#low').value = '7'; saveSettings(); });
+  await page.waitForTimeout(600);
+  const trasAjustes = gh.puts.length;
+  const llave = await page.evaluate(() => JSON.stringify(S).includes('github_pat'));
+  await ctx.close();
+  assert.equal(alActivar, 1);
+  assert.ok(estado.includes('Última copia'), estado);
+  assert.equal(trasVenta, 2);
+  assert.equal(ventasEnGitHub, 1);
+  assert.equal(trasMover, 3);
+  assert.equal(morelos, 10 - 1 + 2);                           // vendió 1 y llegaron 2
+  assert.equal(trasAjustes, 3);                                // los ajustes no suben copia
+  assert.equal(gh.puts[2].sha, 'sha2');                        // cada subida usa la versión anterior
+  assert.ok(gh.auth.every(a => a === 'Bearer github_pat_prueba'));
+  assert.equal(llave, false);                                  // la llave no entra en los datos ni en los respaldos
+  assert.deepEqual(errors.filter(e => !e.includes('Failed to load resource')), []);   // el 404 de "aún no hay archivo" es normal
+});
+
+await prueba('copia automática: sin señal se queda pendiente y se sube al volver', async () => {
+  const { ctx, page } = await openApp(browser, url);
+  const gh = await githubFalso(page);
+  await activarNube(page);
+  await page.evaluate(() => go('hoy'));
+  await ctx.setOffline(true);
+  await cobrar(page, N1, 1);
+  await page.waitForTimeout(500);
+  const pendiente = await page.evaluate(() => JSON.parse(localStorage.getItem('gorv_nube')).pend);
+  const antes = gh.puts.length;
+  await ctx.setOffline(false);
+  await page.waitForFunction(() => !JSON.parse(localStorage.getItem('gorv_nube')).pend, null, { timeout: 5000 });
+  const despues = gh.puts.length, ventas = JSON.parse(gh.archivo).sales.length;
+  await ctx.close();
+  assert.equal(pendiente, true);
+  assert.equal(despues, antes + 1);
+  assert.equal(ventas, 1);
+});
+
+await prueba('copia automática: si el celular se borra, se recupera todo desde GitHub', async () => {
+  const { ctx, page } = await openApp(browser, url, { data: seedConVentas() });
+  const gh = await githubFalso(page);
+  await activarNube(page);
+  await page.evaluate(() => { localStorage.removeItem('richiscaps_v2'); S = clone(DEFAULTS); go('ajustes'); });   // como si se hubiera borrado
+  const vacio = await page.evaluate(() => S.sales.length);
+  page.once('dialog', d => d.accept());
+  await page.click('text=Recuperar desde GitHub');
+  await page.waitForTimeout(400);
+  const d = await readData(page);
+  await ctx.close();
+  assert.equal(vacio, 0);
+  assert.equal(d.sales.length, 8);
+  assert.equal(d.stock.normal.bodega, 20);
+});
+
+await prueba('copia automática: avisa si el repositorio es público', async () => {
+  const { ctx, page } = await openApp(browser, url);
+  await githubFalso(page, { privado: false });
+  let aviso = '';
+  page.once('dialog', d => { aviso = d.message(); d.dismiss(); });
+  await page.evaluate(() => go('ajustes'));
+  await page.fill('#nOwner', 'yo'); await page.fill('#nRepo', 'gorv-respaldos'); await page.fill('#nToken', 'github_pat_prueba');
+  await page.click('button.primary:has-text("Activar")');
+  await page.waitForTimeout(400);
+  const cfg = await page.evaluate(() => localStorage.getItem('gorv_nube'));
+  await ctx.close();
+  assert.ok(aviso.includes('PÚBLICO'), aviso);
+  assert.equal(cfg, '{}');
+});
+
 /* ---------- 2 y 3. Panel: solo meses, AGI por tipo y por local ---------- */
 
 await prueba('el panel solo muestra meses (sin semana, sin "todo", sin últimos 7 días)', async () => {

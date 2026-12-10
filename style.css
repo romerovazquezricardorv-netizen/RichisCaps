@@ -630,3 +630,10 @@ header{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center}
 
 label.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;color:var(--ink)}
 label.chk input{width:22px;height:22px;accent-color:#14935f}
+
+/* copia automática en GitHub */
+.nube .estado{margin:8px 0 4px;font-weight:700;font-size:14px}
+.nube .estado .bad{color:var(--danger)}
+.pasos{margin:8px 0 4px;padding-left:20px;font-size:14px;color:var(--muted)}
+.pasos li{margin:6px 0}
+.pasos a{color:var(--ink);font-weight:700}
