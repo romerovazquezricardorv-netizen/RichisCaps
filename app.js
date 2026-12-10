@@ -97,6 +97,98 @@ function save() {
 // pide al navegador que no borre los datos si el celular se queda sin espacio
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
+/* ---------- copia automática en GitHub ----------
+   Después de cada venta, otro ingreso, compra, movimiento o conteo, sube todos los
+   datos a gorv-respaldo.json en un repositorio PRIVADO del usuario. GitHub guarda
+   cada versión (historial de commits). La llave vive solo en este celular, en su
+   propia clave: no entra en los respaldos que se descargan ni se comparten. */
+const NUBE_KEY = 'gorv_nube', NUBE_FILE = 'gorv-respaldo.json';
+const NUBE_DELAY = navigator.webdriver ? 150 : 2500;      // espera un momento por si registras varias seguidas
+function nubeCfg() { try { return JSON.parse(localStorage.getItem(NUBE_KEY)) || {}; } catch (e) { return {}; } }
+function nubeSet(c) { try { localStorage.setItem(NUBE_KEY, JSON.stringify(c)); } catch (e) {} }
+const nubeOn = () => { const c = nubeCfg(); return !!(c.owner && c.repo && c.token); };
+const b64 = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+function gh(path, opt = {}) {
+  const c = nubeCfg();
+  return fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}${path}`, {
+    ...opt, headers: { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
+}
+let nubeTimer = null, nubeBusy = false;
+function nube() {                            // marca que hay cambios y sube en un momento
+  if (!nubeOn()) return;
+  const c = nubeCfg(); c.pend = true; nubeSet(c);
+  clearTimeout(nubeTimer); nubeTimer = setTimeout(subirNube, NUBE_DELAY);
+}
+async function subirNube() {
+  if (!nubeOn() || nubeBusy) return;
+  if (navigator.onLine === false) return pintaNube();          // se sube al volver la señal
+  nubeBusy = true;
+  try {
+    for (let intento = 0; intento < 2; intento++) {
+      const c = nubeCfg();
+      if (!c.sha) { const r = await gh('/contents/' + NUBE_FILE); if (r.ok) c.sha = (await r.json()).sha; }
+      const r = await gh('/contents/' + NUBE_FILE, { method: 'PUT', body: JSON.stringify({
+        message: `Respaldo automático ${todayStr()} ${new Date().toTimeString().slice(0, 5)}`, content: b64(JSON.stringify(S)), ...(c.sha ? { sha: c.sha } : {}) }) });
+      if (r.ok) {
+        const j = await r.json(), n = nubeCfg();
+        Object.assign(n, { sha: j.content && j.content.sha, last: Date.now(), pend: false, err: '' }); nubeSet(n);
+        break;
+      }
+      if ((r.status === 409 || r.status === 422) && intento === 0) { const n = nubeCfg(); delete n.sha; nubeSet(n); continue; }   // cambió en GitHub: vuelve a pedir la versión
+      const n = nubeCfg(); n.err = r.status === 401 ? 'La llave ya no sirve: crea una nueva' : r.status === 404 ? 'No encuentro el repositorio o la llave no tiene permiso' : 'GitHub respondió ' + r.status; nubeSet(n);
+      break;
+    }
+  } catch (e) { const n = nubeCfg(); n.err = 'Sin conexión: se sube cuando vuelva la señal'; nubeSet(n); }
+  nubeBusy = false;
+  pintaNube();
+}
+function pintaNube() {                        // estado en Ajustes (si está a la vista)
+  const el = $('#nubeEstado'); if (el) el.innerHTML = nubeEstado();
+}
+function nubeEstado() {
+  const c = nubeCfg();
+  if (!nubeOn()) return 'Apagada.';
+  if (c.err) return `<b class="bad">⚠ ${esc(c.err)}</b>`;
+  if (c.pend) return 'Hay cambios por subir…';
+  if (!c.last) return 'Lista. Se sube con tu próximo registro.';
+  const m = Math.round((Date.now() - c.last) / 60000);
+  return `✔ Última copia: ${m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : dateLabel(fmt(new Date(c.last)))}.`;
+}
+async function guardarNube() {
+  const owner = $('#nOwner').value.trim(), repo = $('#nRepo').value.trim(), tokenNuevo = $('#nToken').value.trim();
+  const prev = nubeCfg(), token = tokenNuevo || prev.token;
+  if (!owner || !repo || !token) return toast('Escribe usuario, repositorio y llave');
+  nubeSet({ owner, repo, token, pend: true });
+  toast('Probando con GitHub…');
+  try {
+    const r = await gh('');
+    if (r.status === 401) { nubeSet({ ...nubeCfg(), err: 'La llave no es válida' }); pintaNube(); return toast('La llave no es válida'); }
+    if (!r.ok) { nubeSet({ ...nubeCfg(), err: 'No encuentro el repositorio o la llave no tiene permiso' }); pintaNube(); return toast('No encuentro el repositorio'); }
+    const info = await r.json();
+    if (!info.private && !confirm('Ese repositorio es PÚBLICO: cualquiera podría ver tus ventas. ¿Usarlo de todos modos?')) { nubeSet({}); render(); return; }
+  } catch (e) { return toast('Sin conexión. Intenta cuando tengas señal'); }
+  await subirNube();
+  render();
+  toast(nubeCfg().err ? 'No se pudo subir: ' + nubeCfg().err : 'Copia automática lista ✔');
+}
+async function restaurarNube() {
+  if (!nubeOn()) return;
+  try {
+    const r = await gh('/contents/' + NUBE_FILE, { headers: { Accept: 'application/vnd.github.raw+json' } });
+    if (!r.ok) return toast(r.status === 404 ? 'Aún no hay copia en GitHub' : 'GitHub respondió ' + r.status);
+    const d = JSON.parse(await r.text());
+    if (!d.stock || !d.sales) throw 0;
+    const ult = [...d.sales.map(s => s.date), ...(d.otros || []).map(o => o.date)].sort().pop();
+    if (!confirm(`La copia de GitHub tiene ${d.sales.length} ventas${ult ? ' (la última del ' + dateLabel(ult) + ')' : ''}. Reemplaza los datos de este celular. ¿Continuar?`)) return;
+    S = upgrade(merge(clone(DEFAULTS), d)); save(); render(); toast('Datos recuperados de GitHub ✔');
+  } catch (e) { toast('No se pudo leer la copia de GitHub'); }
+}
+function apagarNube() {
+  if (!confirm('¿Apagar la copia automática? La llave se borra de este celular; tus copias siguen en GitHub.')) return;
+  nubeSet({}); render(); toast('Copia automática apagada');
+}
+window.addEventListener('online', () => { if (nubeCfg().pend) subirNube(); });
+
 /* ---------- utilidades ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -496,7 +588,8 @@ function panel() {
 
   const lb = S.meta.lastBackup;
   const days = lb ? Math.floor((Date.now() - lb) / 86400000) : null;
-  const backupWarn = S.sales.length && (days === null || days >= 7)
+  const nc = nubeCfg(), nubeOk = nubeOn() && nc.last && !nc.err && Date.now() - nc.last < 7 * 86400000;
+  const backupWarn = S.sales.length && !nubeOk && (days === null || days >= 7)
     ? `<div class="alert red"><span><b>Haz un respaldo.</b> ${days === null ? 'Aún no has descargado ninguno.' : `El último fue hace ${days} días.`} Si se borra el navegador, pierdes todo.</span>
         <button class="ghost" onclick="exportData()">Descargar</button></div>` : '';
   const lowWarn = low.length
@@ -786,12 +879,12 @@ function registrarOtro() {
     total: c.total, costT: c.costT, A: c.A, G: c.G, I: c.I };
   S.otros.push(o);
   otro = otroVacio();
-  save(); render(); buzz(18);
+  save(); nube(); render(); buzz(18);
   toast(`Registrado ${money(o.total)} · ${name}`, { label: 'Deshacer', fn: `delOtro('${o.id}', true)` });
 }
 function delOtro(id, sin) {
   if (!sin && !confirm('¿Borrar esta venta?')) return;
-  S.otros = S.otros.filter(o => o.id !== id); save(); render();
+  S.otros = S.otros.filter(o => o.id !== id); save(); nube(); render();
   if (sin) toast('Venta deshecha');
 }
 
@@ -837,6 +930,27 @@ function ajustes() {
       </div>
       <p class="sub">Con esto se reparte solo el AGI de cada venta en Otros ingresos; la Ganancia es el resto (hoy ${Math.max(0, 100 - st.otrosAgi.A - st.otrosAgi.I)} %).</p>
       <button class="primary" onclick="saveSettings()">Guardar ajustes</button>
+    </section>
+    <section class="list nube"><h2>Copia automática en GitHub</h2>
+      <p class="sub">Cada vez que registras una venta, un otro ingreso, una compra, un movimiento o un conteo, se sube una copia a un
+        repositorio <b>privado</b> de tu GitHub. Si el celular se borra, aquí la recuperas con un botón.</p>
+      <p class="estado" id="nubeEstado">${nubeEstado()}</p>
+      ${nubeOn() ? `<div class="btns">
+          <button class="ghost" onclick="subirNube()">Subir ahora</button>
+          <button class="ghost" onclick="restaurarNube()">Recuperar desde GitHub</button>
+          <button class="ghost danger" onclick="apagarNube()">Apagar</button></div>` : `
+        <ol class="pasos">
+          <li>Crea un repositorio privado: <a href="https://github.com/new?name=gorv-respaldos&amp;visibility=private" target="_blank" rel="noopener">abrir GitHub</a> → <b>Create repository</b>.</li>
+          <li>Crea una llave: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">abrir GitHub</a>. En <i>Repository access</i> elige <b>Only select repositories</b> → <b>gorv-respaldos</b>. En <i>Permissions</i> → <i>Contents</i> elige <b>Read and write</b>. Toca <b>Generate token</b> y cópiala.</li>
+          <li>Pega aquí tus datos y toca <b>Activar</b>.</li>
+        </ol>`}
+      <div class="grid2">
+        <div><label for="nOwner">Tu usuario de GitHub</label><input id="nOwner" autocomplete="off" autocapitalize="none" value="${esc(nubeCfg().owner || 'romerovazquezricardorv-netizen')}"></div>
+        <div><label for="nRepo">Repositorio</label><input id="nRepo" autocomplete="off" autocapitalize="none" value="${esc(nubeCfg().repo || 'gorv-respaldos')}"></div>
+      </div>
+      <label for="nToken">Llave (token)</label>
+      <input id="nToken" type="password" autocomplete="off" placeholder="${nubeOn() ? 'Guardada · escribe otra solo para cambiarla' : 'github_pat_…'}">
+      <button class="primary" onclick="guardarNube()">${nubeOn() ? 'Guardar cambios' : 'Activar'}</button>
     </section>
     <section class="list"><h2>Tus datos</h2>
       <p class="sub">Viven en este celular. Descarga un respaldo de vez en cuando.</p>
@@ -902,7 +1016,7 @@ function cobrar() {
   S.stock.normal[saleLoc] -= needN; S.stock.premium[saleLoc] -= needP;
   const total = lines.reduce((a, l) => a + l.total, 0);
   cart1 = cart2 = cartP = 0;
-  save(); render(); buzz(18);
+  save(); nube(); render(); buzz(18);
   festejo(tkRect, antes, antes + total);
   if (S.settings.sonido) sonidoCobro();
   toast(`Cobrado ${money(total)} · ${LOC[saleLoc]}`, { label: 'Deshacer', fn: `undoSale('${tk}')` });
@@ -952,12 +1066,12 @@ function removeSale(id) {
 function undoSale(tk) {                    // deshace todo el ticket (todos sus tipos)
   const ids = S.sales.filter(s => s.tk === tk || s.id === tk).map(s => s.id);
   if (!ids.length) return;
-  ids.forEach(id => removeSale(id));
+  ids.forEach(id => removeSale(id)); nube();
   buzz(10); toast('Venta deshecha'); render();
 }
 function delSale(id) {
   if (!confirm('¿Borrar esta venta? Las gorras regresan al inventario del local.')) return;
-  removeSale(id); render();
+  removeSale(id); nube(); render();
 }
 
 /* ---------- acciones: inventario ---------- */
@@ -973,7 +1087,7 @@ function mover() {
   const n0 = S.settings.cap[to] !== undefined ? inLoc(to) : null;
   S.stock[t][from] -= q; S.stock[t][to] += q;
   slotsFx = n0 === null ? null : { l: to, from: n0 };          // los lugares nuevos caen uno por uno
-  save(); toast(`${q} ${TIPO[t].toLowerCase()} a ${LOC[to]}`); render(); slotsFx = null;
+  save(); nube(); toast(`${q} ${TIPO[t].toLowerCase()} a ${LOC[to]}`); render(); slotsFx = null;
 }
 
 function comprar() {
@@ -984,7 +1098,7 @@ function comprar() {
   S.costs[t] = Math.round(((have * S.costs[t] + q * uc) / (have + q)) * 100) / 100; // costo promedio
   S.stock[t].bodega += q;
   S.buys.push({ id: uid(), date: todayStr(), type: t, qty: q, unitCost: uc, prevCost });
-  save(); toast(`+${q} ${TIPO[t].toLowerCase()} en Bodega`); render();
+  save(); nube(); toast(`+${q} ${TIPO[t].toLowerCase()} en Bodega`); render();
 }
 
 function undoBuy() {                       // solo la última compra
@@ -995,13 +1109,13 @@ function undoBuy() {                       // solo la última compra
   S.stock[b.type].bodega -= b.qty;
   if (b.prevCost !== undefined) S.costs[b.type] = b.prevCost;
   S.buys.pop();
-  save(); toast('Compra deshecha'); render();
+  save(); nube(); toast('Compra deshecha'); render();
 }
 
 function corregir() {
   if (!confirm('Esto reemplaza las existencias actuales con lo que escribiste. ¿Continuar?')) return;
   TIPOS.forEach(t => LOCS.forEach(l => { S.stock[t][l] = Math.max(0, Math.floor(num(`#c_${t}_${l}`))); }));
-  save(); toast('Conteo guardado'); render();
+  save(); nube(); toast('Conteo guardado'); render();
 }
 
 /* ---------- ajustes y respaldo ---------- */
@@ -1279,6 +1393,7 @@ window.addEventListener('offline', updateNet);
   if (q && VIEWS[q]) tab = q;
 }
 render();
+if (nubeCfg().pend) setTimeout(subirNube, 1500);       // cambios que no alcanzaron a subir
 requestAnimationFrame(() => requestAnimationFrame(() => nav.classList.add('anim')));   // sin animar la posición inicial
 {                                       // animación de entrada: solo al abrir la app (no al cambiar de pestaña ni al recargar en la misma sesión)
   let first = false;
