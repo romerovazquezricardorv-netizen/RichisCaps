@@ -896,6 +896,8 @@ def componer(tl, salida, cuadros=None, solo_img=None):
         img = Image.open(p).convert("RGBA")
         if golpes:
             img = aplicar_golpes(img, golpes, t)
+        if getattr(TEMA, "COMPOSICION", "") == "mg":   # motion graphics: textos, subtítulos y transiciones ya vienen dibujados en el navegador
+            return img.convert("RGB")
         if cortes:
             img = aplicar_transicion(img, cortes, t)
         img.alpha_composite(grad)
