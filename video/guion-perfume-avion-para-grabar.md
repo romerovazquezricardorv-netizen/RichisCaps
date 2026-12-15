@@ -1,30 +1,24 @@
 # Guion para CapCut: «¿Puedes subir tu perfume al avión?» — video 22 (tanda 6)
 
-Gancho **«Santa Claus»**: al inicio prometes un **regalo al final** (un último dato que vale la pena); por eso la gente se queda hasta el final. Dilo con tono de secreto en «quédate hasta el final».
-
 Con la voz de Nandez debe quedar en **1:05–1:10 aprox.** Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Las pausas salen solas de las comas, los puntos y los puntos suspensivos.
 
 ## Texto corrido (para pegar en CapCut)
 
-¿Puedes subir tu perfume al avión? Sí... pero hay tres reglas que mucha gente no conoce. Y quédate al final: el regalo es un truco para que no se te derrame en la maleta.
+Te pasó, o te va a pasar: llegas al aeropuerto con tu perfume favorito... y te lo quitan. Para que no te pase, esto es lo que tienes que saber.
 
-Regla uno: en la maleta de mano, en la mayoría de los aeropuertos, solo puedes llevar frascos de hasta cien mililitros, y todos juntos en una bolsita transparente.
+En la maleta de mano, en la mayoría de los aeropuertos, solo pasan frascos de hasta cien mililitros, todos juntos en una bolsita transparente.
 
-Regla dos: aunque tu frasco de doscientos ya vaya a la mitad... no pasa. Cuenta lo que dice el frasco, no lo que le queda.
+Y aquí cae mucha gente: tu frasco de doscientos ya va a la mitad... y aun así no pasa. Cuenta lo que dice el frasco, no lo que le queda.
 
-Regla tres: en la maleta documentada sí puedes llevar frascos grandes, si son de uso personal. Y lo que compras en el duty free, después de la revisión, te lo dan sellado en una bolsa... y ese sí lo puedes subir.
+En la maleta documentada sí puedes llevar frascos grandes, si son para uso personal. Y lo que compras en el duty free, después de la revisión, te lo dan en una bolsa sellada... y ese sí sube contigo.
 
-Y el regalo: en el avión cambia la presión, y el perfume se puede salir por el atomizador. Ponle un pedacito de cinta a la tapa, y guárdalo en una bolsa con cierre. Así llega completo.
+Pero hay un enemigo que casi nadie espera: la presión del avión. Puede hacer que el perfume se salga por el atomizador. Ponle un pedacito de cinta a la tapa, y mételo en una bolsa con cierre.
 
-Ojo: las reglas cambian según el país, revisa las de tu aerolínea. Y si tu perfume es carísimo, mejor llévate un frasquito de viaje. ¿A ti ya te quitaron un perfume en el aeropuerto?
+Las reglas cambian según el país, así que revisa las de tu aerolínea. Y si tu perfume es carísimo, mejor llévate un frasquito de viaje, por si acaso. ¿A ti ya te quitaron alguno?
 
 ## Cómo se ve
 
-Estilo nuevo (sin cómic y sin píldoras): motion graphics mezclando cinco looks que cambian varias veces en cada segmento:
-papel editorial con semitono y letras rojas en cursiva, pantallas oscuras con número gigante, neón futurista con rejilla,
-collage de papel rasgado con movimiento tipo stop motion, y tomas 3D de frascos de cristal de lujo. Tarjetas, celulares,
-etiquetas pegadas, círculos dibujados a mano y transiciones (empuje, zoom, barrido rojo, glitch, papel rasgado).
-Gancho «Santa Claus»: desde el inicio se promete un regalo al final; un regalito queda en la esquina («AL FINAL») y se abre en el último dato.
+Estilo cómic 3D (sombreado plano con contorno negro, fondos de puntitos), con **personajes-frasco**: frascos de perfume con ojos, cada uno con su forma, color y personalidad, que reaccionan a lo que dices. Varias tomas por segmento, pantalla dividida en las comparaciones y explosiones de cómic: **¡CONFISCADO!**, **MÁX. 100 ML**, **¡NO PASA!**, **BOLSA SELLADA**, **¡PRESIÓN!**.
 
 ## Datos (revisados)
 

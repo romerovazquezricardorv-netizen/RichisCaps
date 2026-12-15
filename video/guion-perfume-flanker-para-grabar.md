@@ -1,30 +1,24 @@
 # Guion para CapCut: «¿Qué es un flanker? (Intense, Elixir, Parfum…)» — video 26 (tanda 6)
 
-Gancho **«Santa Claus»**: al inicio prometes un **regalo al final** (un último dato que vale la pena); por eso la gente se queda hasta el final. Dilo con tono de secreto en «quédate hasta el final».
-
 Con la voz de Nandez debe quedar en **1:05–1:10 aprox.** Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Las pausas salen solas de las comas, los puntos y los puntos suspensivos.
 
 ## Texto corrido (para pegar en CapCut)
 
-¿Por qué tu perfume favorito tiene diez versiones: Intense, Elixir, Parfum? Te lo explico en tres datos, y al final, de regalo, un truco para no gastar de más.
+Intense. Elixir. Parfum. Absolu... ¿Por qué tu perfume favorito tiene tantas versiones? Hay una razón, y no es casualidad.
 
-Dato uno: se llaman flankers. Son versiones nuevas de un perfume que ya fue un éxito. La palabra viene del inglés: los que van a los lados.
+Se llaman flankers: versiones nuevas de un perfume que ya fue un éxito. La palabra viene del inglés: los que van a los lados, como escoltas del original.
 
-Dato dos: a las marcas les conviene muchísimo: ya conoces el nombre, ya confías en él... así que venderte el nuevo les cuesta mucho menos. Y en la tienda lo ponen junto al original, para que te llame la atención.
+Y a las marcas les conviene muchísimo: ya conoces el nombre, ya confías en él... así que venderte el nuevo les cuesta mucho menos. Hasta lo ponen junto al original, para que te llame la atención.
 
-Dato tres: el nombre no te dice cómo huele. Un Intense puede ser más dulce, un Sport más fresco, y algunos flankers... no se parecen en nada al original.
+El problema: el nombre no te dice cómo huele. Un Intense puede ser más dulce, un Sport más fresco, y algunos... no se parecen en nada al original. Por eso hay gente que odia el original... y ama su flanker.
 
-Y el regalo: antes de comprar un flanker, pruébalo junto al original, uno en cada muñeca. Muchas veces, el que te gusta... es el que ya tenías. Y fíjate en la concentración: un Parfum o un Elixir suele durar más... pero también cuesta más.
+Así que antes de comprar uno, pruébalo junto al original, uno en cada muñeca. Muchas veces, el que te gusta... es el que ya tenías. Y si quieres que dure más, busca la versión Parfum o Elixir... aunque también cuesta más.
 
-¿Tú prefieres el original, o sus versiones? Te leo en comentarios.
+¿Tú eres del original, o de sus versiones?
 
 ## Cómo se ve
 
-Estilo nuevo (sin cómic y sin píldoras): motion graphics mezclando cinco looks que cambian varias veces en cada segmento:
-papel editorial con semitono y letras rojas en cursiva, pantallas oscuras con número gigante, neón futurista con rejilla,
-collage de papel rasgado con movimiento tipo stop motion, y tomas 3D de frascos de cristal de lujo. Tarjetas, celulares,
-etiquetas pegadas, círculos dibujados a mano y transiciones (empuje, zoom, barrido rojo, glitch, papel rasgado).
-Gancho «Santa Claus»: desde el inicio se promete un regalo al final; un regalito queda en la esquina («AL FINAL») y se abre en el último dato.
+Estilo cómic 3D (sombreado plano con contorno negro, fondos de puntitos), con **personajes-frasco**: frascos de perfume con ojos, cada uno con su forma, color y personalidad, que reaccionan a lo que dices. Varias tomas por segmento, pantalla dividida en las comparaciones y explosiones de cómic: **¡FLANKERS!**, **$ MENOS**, **¿OTRO PERFUME?**, **¡EL ORIGINAL!**.
 
 ## Datos (revisados)
 

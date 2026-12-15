@@ -1,4 +1,4 @@
-"""Tema: ¿Por qué el perfume se siente frío? (motion graphics, ~1:05–1:10) — tanda 6, video 21
+"""Tema: ¿Por qué el perfume se siente frío? (estilo cómic con personajes-frasco, ~1:05–1:10) — tanda 6, video 21
 
 Datos (revisados):
 - El perfume es sobre todo alcohol etílico: aproximadamente entre 70 y 90 % según la concentración; el resto son aceites aromáticos y algo de agua.
@@ -6,23 +6,46 @@ Datos (revisados):
 - Las notas de salida son las más volátiles y se van en los primeros minutos, junto con el alcohol.
 - Consejo: esperar unos minutos antes de juzgar un perfume en la piel o en la tira.
 """
-from temas._comun_mg import *
+from temas._comun_comic import *
 
 ESCENA = "frio.js"
 SALIDA = "perfume-21-por-que-se-siente-frio.mp4"
 
 GUION = [
-    ('gancho', ['¿Por qué tu perfume se siente *frío* cuando te lo pones{frio}?', 'Te lo explico en tres datos{tres}... y quédate hasta el final{final}, porque el último es un *regalo*{regalo}: un truco que casi nadie usa{nadie}.']),
-    ('dato1', ['Dato uno{uno}: casi todo tu perfume es *alcohol*{alcohol}.', 'Más o menos entre el setenta y el noventa por ciento{porciento}.', 'El resto son aceites aromáticos{aceites}, y un poquito de agua{agua}.']),
-    ('dato2', ['Dato dos{dos}: el alcohol se *evapora* rapidísimo{evapora}.', 'Y para evaporarse, le roba *calor* a tu piel{calor}.', 'Es lo mismo que sientes con el gel antibacterial{gel}, o al salir de bañarte{banarte}.', 'Y como el alcohol se evapora más rápido que el agua{rapido}, enfría todavía más{mas}.']),
-    ('dato3', ['Dato tres{tres2}: ese primer golpe de olor, fuerte y fresco{golpe},', 'son las *notas de salida*{salida}, que se van junto con el alcohol{van}, en los primeros minutos{minutos}.', 'Luego vienen las notas de corazón{corazon}, y al final las de fondo, que duran horas{fondo}.']),
-    ('regalo', ['Y el regalo{regalo2}: no juzgues un perfume en cuanto te lo pones{juzgues}.', 'Espera unos *diez minutos*{diez}, a que se vaya el alcohol{vaya}:', 'ahí sí vas a oler cómo es de verdad{verdad}. Así deberías probarlo en la tienda{tienda}.']),
-    ('final', ['¿Tú lo hueles luego luego{luego}? Guárdalo para tu próxima compra{guardalo}.']),
+    ('gancho', ['Ponte perfume y fíjate: se siente *frío*{frio}.', 'Pero tu perfume no estaba en el refri{refri}... ¿entonces{entonces}?']),
+    ('alcohol', ['La respuesta está en lo que más tiene tu perfume: *alcohol*{alcohol}.', 'Más o menos, entre setenta y noventa por ciento{porciento}.', 'El resto son aceites aromáticos{aceites}, y un poquito de agua{agua}.']),
+    ('evapora', ['Y el alcohol tiene prisa: se *evapora* rapidísimo{evapora}.', 'Pero para evaporarse necesita energía{energia}... y se la roba a tu piel, en forma de *calor*{calor}.']),
+    ('gel', ['Por eso el gel antibacterial también se siente frío{gel},', 'igual que cuando sales de bañarte mojado{banarte}.', 'Y como el alcohol se evapora más rápido que el agua{rapido}, enfría todavía más{mas}.']),
+    ('notas', ['Ese primer golpe de olor, fuerte y fresquito{golpe},', 'son las *notas de salida*{salida}: se van junto con el alcohol{van}.', 'Luego vienen las de corazón{corazon}, y al final las de fondo, que duran horas{fondo}.']),
+    ('consejo', ['Por eso, el error más común en las tiendas{error}: oler el perfume luego luego, y decidir{decidir}.', 'Espera unos *diez minutos*{diez}.', 'Lo que hueles después... es el perfume de verdad{verdad}.', 'Y huélelo en tu piel, no solo en la tirita de papel{piel}.']),
+    ('final', ['¿Tú eras de los que lo huelen al instante{instante}?']),
 ]
 DICHO = {}
 ALINEAR = {}
-GOLPES = [('regalo', 'regalo2', 0.6, 0.15)]
+
+SELLOS = [('gancho', 'frio', '¡BRRR!', (122, 208, 255), 1.0),
+ ('alcohol', 'porciento', '70–90 %', (255, 214, 0), 1.1),
+ ('evapora', 'calor', '¡TE ROBA CALOR!', (255, 120, 60), 1.0),
+ ('notas', 'salida', 'NOTAS DE SALIDA', (150, 210, 60), 1.0),
+ ('consejo', 'diez', '¡10 MINUTOS!', (255, 214, 0), 1.1)]
+DIVIDIDO = [('gel', None, 'rapido', 'GEL', 'SALIR DE BAÑARTE')]
+GOLPES = [('gancho', 'entonces', 0.5, 0.2), ('evapora', 'calor', 0.6, 0.0), ('consejo', 'diez', 0.5, 0.0)]
+
+EF = [('gancho', 'frio', 'tin'),
+ ('gancho', 'entonces', 'boing'),
+ ('alcohol', 'alcohol', 'pop'),
+ ('alcohol', 'porciento', 'golpe'),
+ ('evapora', 'evapora', 'pop'),
+ ('evapora', 'calor', 'golpe'),
+ ('gel', 'gel', 'pop'),
+ ('gel', 'banarte', 'pop'),
+ ('notas', 'salida', 'ding'),
+ ('notas', 'fondo', 'pop'),
+ ('consejo', 'error', 'boing'),
+ ('consejo', 'diez', 'golpe'),
+ ('consejo', 'verdad', 'ding'),
+ ('final', 'instante', 'pop')]
 
 
 def efectos(segs):
-    return efectos_auto(segs)
+    return [(segs[e]['cues'][k], tipo, (1 if tipo == 'tin' else None)) for e, k, tipo in EF if e in segs and k in segs[e]['cues']]

@@ -1,30 +1,24 @@
 # Guion para CapCut: «¿Qué es el fijador de perfume?» — video 25 (tanda 6)
 
-Gancho **«Santa Claus»**: al inicio prometes un **regalo al final** (un último dato que vale la pena); por eso la gente se queda hasta el final. Dilo con tono de secreto en «quédate hasta el final».
-
 Con la voz de Nandez debe quedar en **1:05–1:10 aprox.** Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Las pausas salen solas de las comas, los puntos y los puntos suspensivos.
 
 ## Texto corrido (para pegar en CapCut)
 
-¿Qué es el fijador de perfume, y de verdad hace que dure más? Tres datos... y al final, de regalo, el fijador gratis que ya tienes en tu casa.
+En las tiendas de esencias siempre te ofrecen lo mismo: ¿le pongo fijador? Pero ¿qué es, y de verdad hace que dure más?
 
-Dato uno: un fijador es un ingrediente que se evapora muy lento, y ayuda a que los demás olores no se vayan tan rápido. Sin fijador, las notas más ligeras se irían en minutos. Es como el ancla del perfume.
+Un fijador es un ingrediente que se evapora muy lento, y ayuda a que los demás olores no se vayan tan rápido. Sin él, las notas más ligeras se irían en minutos. Es como el ancla del perfume.
 
-Dato dos: antes, los fijadores salían de animales y resinas: ámbar gris, almizcle, benjuí. Hoy casi todos son de laboratorio: almizcles sintéticos, y moléculas amaderadas, que además cuidan a los animales.
+Antes, los fijadores salían de animales y resinas: ámbar gris, almizcle, benjuí. El ámbar gris salía de la ballena, y el almizcle, de un venado. Hoy casi todos son de laboratorio, y además cuidan a los animales.
 
-Dato tres: el fijador que venden en las tiendas de esencias ayuda... pero no hace milagros. Un perfume cítrico nunca va a durar como uno de vainilla: así son sus moléculas.
+Pero ojo, que no hace milagros: un perfume cítrico nunca va a durar como uno de vainilla. Así son sus moléculas: las ligeras se van rápido, y las pesadas se quedan.
 
-Y el regalo: tu piel hidratada es el mejor fijador gratis. Ponte una crema sin olor antes del perfume: la piel seca lo suelta más rápido. Y no frotes las muñecas: eso no lo fija, solo lo calienta.
+Y hay un fijador que ya tienes en casa: tu piel hidratada. Ponte una crema sin olor antes del perfume: la piel seca lo suelta más rápido. Y no frotes las muñecas: no lo fija, solo lo calienta. Mejor ponlo donde la ropa no lo talle todo el día.
 
-¿Tú usas fijador? Cuéntamelo aquí abajo.
+¿Tú le pones fijador a tus perfumes?
 
 ## Cómo se ve
 
-Estilo nuevo (sin cómic y sin píldoras): motion graphics mezclando cinco looks que cambian varias veces en cada segmento:
-papel editorial con semitono y letras rojas en cursiva, pantallas oscuras con número gigante, neón futurista con rejilla,
-collage de papel rasgado con movimiento tipo stop motion, y tomas 3D de frascos de cristal de lujo. Tarjetas, celulares,
-etiquetas pegadas, círculos dibujados a mano y transiciones (empuje, zoom, barrido rojo, glitch, papel rasgado).
-Gancho «Santa Claus»: desde el inicio se promete un regalo al final; un regalito queda en la esquina («AL FINAL») y se abre en el último dato.
+Estilo cómic 3D (sombreado plano con contorno negro, fondos de puntitos), con **personajes-frasco**: frascos de perfume con ojos, cada uno con su forma, color y personalidad, que reaccionan a lo que dices. Varias tomas por segmento, pantalla dividida en las comparaciones y explosiones de cómic: **¿FIJADOR?**, **¡EL ANCLA!**, **DE LABORATORIO**, **¡NO HACE MILAGROS!**, **PIEL HIDRATADA**.
 
 ## Datos (revisados)
 

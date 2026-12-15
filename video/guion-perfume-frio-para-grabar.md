@@ -1,30 +1,26 @@
 # Guion para CapCut: «¿Por qué el perfume se siente frío?» — video 21 (tanda 6)
 
-Gancho **«Santa Claus»**: al inicio prometes un **regalo al final** (un último dato que vale la pena); por eso la gente se queda hasta el final. Dilo con tono de secreto en «quédate hasta el final».
-
 Con la voz de Nandez debe quedar en **1:05–1:10 aprox.** Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Las pausas salen solas de las comas, los puntos y los puntos suspensivos.
 
 ## Texto corrido (para pegar en CapCut)
 
-¿Por qué tu perfume se siente frío cuando te lo pones? Te lo explico en tres datos... y quédate hasta el final, porque el último es un regalo: un truco que casi nadie usa.
+Ponte perfume y fíjate: se siente frío. Pero tu perfume no estaba en el refri... ¿entonces?
 
-Dato uno: casi todo tu perfume es alcohol. Más o menos entre el setenta y el noventa por ciento. El resto son aceites aromáticos, y un poquito de agua.
+La respuesta está en lo que más tiene tu perfume: alcohol. Más o menos, entre setenta y noventa por ciento. El resto son aceites aromáticos, y un poquito de agua.
 
-Dato dos: el alcohol se evapora rapidísimo. Y para evaporarse, le roba calor a tu piel. Es lo mismo que sientes con el gel antibacterial, o al salir de bañarte. Y como el alcohol se evapora más rápido que el agua, enfría todavía más.
+Y el alcohol tiene prisa: se evapora rapidísimo. Pero para evaporarse necesita energía... y se la roba a tu piel, en forma de calor.
 
-Dato tres: ese primer golpe de olor, fuerte y fresco, son las notas de salida, que se van junto con el alcohol, en los primeros minutos. Luego vienen las notas de corazón, y al final las de fondo, que duran horas.
+Por eso el gel antibacterial también se siente frío, igual que cuando sales de bañarte mojado. Y como el alcohol se evapora más rápido que el agua, enfría todavía más.
 
-Y el regalo: no juzgues un perfume en cuanto te lo pones. Espera unos diez minutos, a que se vaya el alcohol: ahí sí vas a oler cómo es de verdad. Así deberías probarlo en la tienda.
+Ese primer golpe de olor, fuerte y fresquito, son las notas de salida: se van junto con el alcohol. Luego vienen las de corazón, y al final las de fondo, que duran horas.
 
-¿Tú lo hueles luego luego? Guárdalo para tu próxima compra.
+Por eso, el error más común en las tiendas: oler el perfume luego luego, y decidir. Espera unos diez minutos. Lo que hueles después... es el perfume de verdad. Y huélelo en tu piel, no solo en la tirita de papel.
+
+¿Tú eras de los que lo huelen al instante?
 
 ## Cómo se ve
 
-Estilo nuevo (sin cómic y sin píldoras): motion graphics mezclando cinco looks que cambian varias veces en cada segmento:
-papel editorial con semitono y letras rojas en cursiva, pantallas oscuras con número gigante, neón futurista con rejilla,
-collage de papel rasgado con movimiento tipo stop motion, y tomas 3D de frascos de cristal de lujo. Tarjetas, celulares,
-etiquetas pegadas, círculos dibujados a mano y transiciones (empuje, zoom, barrido rojo, glitch, papel rasgado).
-Gancho «Santa Claus»: desde el inicio se promete un regalo al final; un regalito queda en la esquina («AL FINAL») y se abre en el último dato.
+Estilo cómic 3D (sombreado plano con contorno negro, fondos de puntitos), con **personajes-frasco**: frascos de perfume con ojos, cada uno con su forma, color y personalidad, que reaccionan a lo que dices. Varias tomas por segmento, pantalla dividida en las comparaciones y explosiones de cómic: **¡BRRR!**, **70–90 %**, **¡TE ROBA CALOR!**, **NOTAS DE SALIDA**, **¡10 MINUTOS!**.
 
 ## Datos (revisados)
 
