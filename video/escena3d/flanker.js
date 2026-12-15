@@ -44,7 +44,7 @@ const KRAFTBG = off(W, H, (x) => { x.fillStyle = KRAFT; x.fillRect(0, 0, W, H); 
   for (let i = 0; i < 9000; i++) { x.fillStyle = r() < 0.5 ? 'rgba(90,60,30,0.10)' : 'rgba(255,250,240,0.12)'; x.fillRect(r() * W, r() * H, 2 + r() * 3, 1 + r() * 2); } });
 const GRAIN = off(W, H, (x) => { const r = rng(3); for (let i = 0; i < 14000; i++) { x.fillStyle = `rgba(0,0,0,${0.03 + r() * 0.04})`; x.fillRect(r() * W, r() * H, 2, 2); } });
 
-function bgPaper(t) { ctx.drawImage(HALF, 0, 0); }
+function bgPaper(t) { ctx.drawImage(HALF, -20 + Math.sin(t * 0.3) * 20, -20 + Math.cos(t * 0.25) * 20, W + 40, H + 40); }
 function bgDark(t) { ctx.drawImage(DARK, 0, 0); }
 function bgNeon(t) { ctx.fillStyle = '#05030a'; ctx.fillRect(0, 0, W, H);
   const hy = 980; const g = ctx.createLinearGradient(0, hy - 500, 0, hy); g.addColorStop(0, 'rgba(255,59,212,0)'); g.addColorStop(1, 'rgba(255,59,212,0.22)'); ctx.fillStyle = g; ctx.fillRect(0, hy - 500, W, 500);
@@ -122,10 +122,10 @@ function render3D(b, bt, T) {
 // ------------------------------------------------------------------ texto con formato: _cursiva roja_  *negrita roja*  normal
 function tokens(s) { const out = []; const re = /(_[^_]+_|\*[^*]+\*|\n|[^_*\n]+)/g; let m;
   while ((m = re.exec(s))) { const v = m[0]; if (v === '\n') out.push({ br: 1 }); else if (v[0] === '_') v.slice(1, -1).split(' ').forEach(w => w && out.push({ w, st: 'serif' }));
-    else if (v[0] === '*') v.slice(1, -1).split(' ').forEach(w => w && out.push({ w, st: 'acc' })); else v.split(' ').forEach(w => w && out.push({ w, st: 'n' })); } return out; }
+    else if (v[0] === '*') v.slice(1, -1).split(' ').forEach(w => w && out.push({ w, st: 'acc' })); else v.split(' ').forEach((w, j) => { if (!w) return; const glue = j === 0 && v[0] !== ' ' && out.length && /^[?!.,:;»)…]/.test(w); out.push({ w, st: 'n', glue }); }); } return out; }
 function fontOf(st, size, wt = 800) { return st === 'serif' ? `400 ${Math.round(size * 1.22)}px Serif` : st === 'anton' ? `400 ${size}px Anton` : `${st === 'acc' ? 900 : wt} ${size}px Inter`; }
 function layoutRich(s, size, maxw, wt) { const tk = tokens(s); const lines = [[]]; let cw = 0; ctx.save();
-  for (const k of tk) { if (k.br) { lines.push([]); cw = 0; continue; } ctx.font = fontOf(k.st, size, wt); k.wd = ctx.measureText(k.w).width; const sp = size * 0.26;
+  for (const k of tk) { if (k.br) { lines.push([]); cw = 0; continue; } ctx.font = fontOf(k.st, size, wt); k.wd = ctx.measureText(k.w).width; const sp = k.glue ? size * 0.04 : size * 0.26;
     if (lines[lines.length - 1].length && cw + sp + k.wd > maxw) { lines.push([]); cw = 0; } const ln = lines[lines.length - 1]; k.x = ln.length ? cw + sp : 0; cw = k.x + k.wd; ln.push(k); ln.w = cw; }
   ctx.restore(); return lines; }
 // anim: 'rise' (palabra por palabra), 'pop', 'type', 'none'
@@ -197,7 +197,9 @@ const ICON = {
   suitcase(c) { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(-55, -30, 110, 80, 12); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 9; ctx.beginPath(); ctx.roundRect(-20, -52, 40, 26, 8); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(-30, -30, 10, 80); ctx.fillRect(20, -30, 10, 80); },
   crown(c) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-55, 40); ctx.lineTo(-55, -30); ctx.lineTo(-28, 0); ctx.lineTo(0, -45); ctx.lineTo(28, 0); ctx.lineTo(55, -30); ctx.lineTo(55, 40); ctx.closePath(); ctx.fill(); },
   resin(c) { ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28, r = 40 + (i % 2) * 14; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.arc(-12, -12, 12, 0, 7); ctx.fill(); },
-  nose(c) { ctx.strokeStyle = c; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-10, -60); ctx.quadraticCurveTo(-2, 0, 30, 30); ctx.quadraticCurveTo(10, 44, -10, 36); ctx.stroke(); },
+  nose(c) { ctx.fillStyle = '#f2c6a8'; ctx.beginPath(); ctx.moveTo(-18, -62); ctx.quadraticCurveTo(-4, -10, 26, 22); ctx.quadraticCurveTo(40, 40, 18, 46); ctx.quadraticCurveTo(6, 58, -10, 46); ctx.quadraticCurveTo(-30, 44, -26, 26); ctx.lineTo(-34, -62); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.stroke(); ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(4, 40, 9, 5, 0.3, 0, 7); ctx.fill();
+    ctx.strokeStyle = c; ctx.lineWidth = 6; for (let i = 0; i < 3; i++) { ctx.beginPath(); const y = -30 + i * 26; ctx.moveTo(48, y); ctx.bezierCurveTo(60, y - 10, 70, y + 10, 82, y); ctx.stroke(); } },
   cane(c) { ctx.strokeStyle = c; ctx.lineWidth = 16; ctx.lineCap = 'round'; for (const x of [-26, 0, 26]) { ctx.beginPath(); ctx.moveTo(x, 60); ctx.lineTo(x + 4, -50); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x - 8, -10, 16, 5); ctx.fillRect(x - 8, 26, 16, 5); } },
   orange(c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, 52, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 4; for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(i * 0.785) * 44, Math.sin(i * 0.785) * 44); ctx.stroke(); }
     ctx.beginPath(); ctx.arc(0, 0, 44, 0, 7); ctx.stroke(); },
@@ -241,7 +243,7 @@ const EL = {
     giftIcon(e.x, e.y, (e.s ?? 1) * p, op, Math.sin(bt * 9) * 0.06 * (e.shake ?? 1) * (op > 0 ? 0 : 1)); },
   sticker(e, bt) { sticker(e.a, e.b, e.x, e.y, e.rot ?? -0.06, (bt - (e.at ?? 0)) / 0.35, e.s ?? 1); },
   icon(e, bt) { const p = back((bt - (e.at ?? 0)) / 0.4); if (p <= 0) return; const fl = e.float ? Math.sin(bt * 2 + (e.x ?? 0)) * 10 : 0;
-    icon(e.name, e.x, e.y + fl, (e.s ?? 1) * p, e.c ?? RED, (e.rot ?? 0) + (e.spin ? bt * e.spin : 0)); },
+    const br = e.still ? 0 : Math.sin(bt * 2.2 + (e.x ?? 0) * 0.01); icon(e.name, e.x, e.y + fl + br * 6, (e.s ?? 1) * p * (1 + br * 0.025), e.c ?? RED, (e.rot ?? 0) + (e.spin ? bt * e.spin : br * 0.04)); },
   bars(e, bt, tone) { const n = e.vals.length, bw = e.w / n * 0.62, mx = Math.max(...e.vals);
     e.vals.forEach((v, i) => { const p = eOut((bt - (e.at ?? 0) - i * 0.15) / 0.6); const h = e.h * v / mx * p, x = e.x + i * e.w / n + (e.w / n - bw) / 2;
       ctx.fillStyle = i === e.hi ? RED : (tone === 'dark' ? 'rgba(255,255,255,0.85)' : INK); ctx.beginPath(); ctx.roundRect(x, e.y - h, bw, h, 10); ctx.fill();
@@ -291,7 +293,7 @@ function transition(kind, k, drawA, drawB) {   // k: 0→1 progreso; dibuja A (s
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * amt; ctx.fillStyle = MAG; ctx.fillRect(0, r() * H, W, 8); ctx.fillStyle = CYAN; ctx.fillRect(0, r() * H, W, 6); ctx.restore(); return; }
   if (kind === 'tear') { drawA(); drawInto(tctx, drawB); ctx.save(); const y = lerp(H + 100, -100, e); ctx.beginPath(); ctx.moveTo(0, H); const r = rng(4);
     for (let i = 0; i <= 24; i++) ctx.lineTo(i * W / 24, y + (r() - 0.5) * 60); ctx.lineTo(W, H); ctx.closePath(); ctx.clip(); ctx.drawImage(tmp, 0, 0); ctx.restore(); return; }
-  if (kind === 'flash') { (k < 0.5 ? drawA : drawB)(); ctx.fillStyle = `rgba(255,255,255,${Math.sin(k * Math.PI) * 0.85})`; ctx.fillRect(0, 0, W, H); return; }
+  if (kind === 'flash') { (k < 0.5 ? drawA : drawB)(); ctx.fillStyle = `rgba(255,255,255,${Math.sin(k * Math.PI) * 0.6})`; ctx.fillRect(0, 0, W, H); return; }
   drawB();
 }
 function drawInto(c2, f) { const prev = ctx; ctx = c2; c2.save(); c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, W, H); f(); c2.restore(); ctx = prev; }
@@ -327,8 +329,8 @@ window.renderAt = t => {
   else tone = drawBeat(cur.b, bt, t);
   // regalo del gancho: pequeño en la esquina mientras no llega el final
   const last = timeline.segments.length - 1, regalo = timeline.segments.findIndex(s => s.scene === 'regalo');
-  if (cur.si > 0 && (regalo < 0 || cur.si < regalo)) { const w = (t % 6) < 0.5 ? Math.sin(t * 40) * 0.18 : 0; giftIcon(965, 255, 0.5, 0, w);
-    ctx.save(); ctx.font = '800 22px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = tone === 'dark' ? '#fff' : INK; ctx.fillText('AL FINAL', 965, 320); ctx.restore(); }
+  if (cur.si > 0 && (regalo < 0 || cur.si < regalo)) { const w = (t % 6) < 0.5 ? Math.sin(t * 40) * 0.18 : 0; giftIcon(990, 205, 0.42, 0, w);
+    ctx.save(); ctx.font = '800 22px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = tone === 'dark' ? '#fff' : INK; ctx.fillText('AL FINAL', 990, 262); ctx.restore(); }
   captions(t, tone);
   return out.toDataURL('image/jpeg', 0.94);
 };
