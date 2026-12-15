@@ -1434,7 +1434,7 @@ const SCENES = {
   gancho(t, d, cue, T) {
     const tm = cue.mil ?? d * 0.4, tz = cue.diezmil ?? d * 0.55, tc = cue.cerca ?? d * 0.72, th = cue.casas ?? d * 0.85;
     ped(DUO2);
-    if (t < tc - 0.3) { bot(ROSA, -0.55, 0.3, 0.45, T, { look: [0.6, 0.5], rotY: 0.4, mood: 'o', mouthOpen: 0.5 }); if (t > tm - 0.3) showOne(prices, t > tz - 0.3 ? 1 : 0, 0.5, 1.6, 0.2, 0.9); return shot('s1', 7.0, 1.3); }
+    if (t < tc - 0.3) { bot(ROSA, -0.55, 0.3, 0.45, T, { look: [0.6, 0.5], rotY: 0.4, mood: 'o', mouthOpen: 0.5 }); if (t > tm - 0.3) showOne(prices, t > tz - 0.3 ? 1 : 0, 0.35, 1.6, 0.2, 0.75); return shot('s1', 7.0, 1.3); }
     bot(SHU, 0, -0.2, 0.62, T, { look: [0, 0.3], mood: 'smile', eye: 0.8, brow: -0.4 }); gemsOn(SHU, T, 0.62); setSparks(T, DUO2.clone().add(V(0, 0.3, 0)), 1.0, 2.2, 0xffe08a, 0.7);
     if (t > th - 0.3) { P(house, t, th - 0.3, 0.5); A(house, 0.95, 0.18, 0.6); }
     return shot('s1', 7.2, 1.4);
@@ -1444,7 +1444,7 @@ const SCENES = {
     ped(DUO2);
     bot(SHU, -0.45, 0.0, 0.55, T, { look: [0.5, 0.3], rotY: 0.3, mood: 'smile', eye: 0.8 }); gemsOn(SHU, T, 0.55);
     if (t > tdb - 0.3 && t < tm - 0.3) { P(tagD, t, tdb - 0.3, 0.8); A(tagD, 0.6, 1.9, 0.3); }
-    if (t > tm - 0.3) { showOne(prices, 2, 0.55, 2.0, 0.3, 0.6); coinPile.visible = true; coinPile.scale.setScalar(Math.max(0.001, spring(prog(t, tm - 0.3, tm + 0.2))) * 0.25); A(coinPile, 0.6, 0.18, 0.5); }
+    if (t > tm - 0.3) { showOne(prices, 2, 0.1, 2.05, 0.3, 0.5); coinPile.visible = true; coinPile.scale.setScalar(Math.max(0.001, spring(prog(t, tm - 0.3, tm + 0.2))) * 0.25); A(coinPile, 0.6, 0.18, 0.5); }
     if (t > tg - 0.3) { P(tagG, t, tg - 0.3, 0.75); A(tagG, 0.6, 1.35, 0.4); P(trophy4, t, tg - 0.2, 0.5); A(trophy4, 1.0, 0.18, 0.1); }
     if (t > ts - 0.3) { P(crownS, t, ts - 0.3, 0.6); A(crownS, -0.45, 2.15, 0.2); }
     return shot('s2', 7.2, 1.3);
@@ -1452,17 +1452,17 @@ const SCENES = {
   frasco(t, d, cue, T) {
     const tm = cue.metros ?? d * 0.2, td = cue.diamantes ?? d * 0.45, tpe = cue.perlas ?? d * 0.6, te = cue.escultura ?? d * 0.85;
     ped(DUO2);
-    bot(SHU, 0, 0.0, 0.9, T, { look: [0, 0.3], mood: 'smile', eye: 0.8 });
+    bot(SHU, 0, 0.0, 0.72, T, { look: [0, 0.3], mood: 'smile', eye: 0.8 });
     if (t > tm - 0.3 && t < td) { P(meterS, t, tm - 0.3, 0.75); A(meterS, -1.1, 0.18, 0.2); P(tagM, t, tm, 0.9); A(tagM, -0.75, 2.5, 0.4); bot(MINI, 0.95, 0.7, 0.25, T, { look: [-0.4, 0.9], rotY: -0.5, mood: 'o', mouthOpen: 0.7, eye: 1.3 }); }
-    if (t > td - 0.3) gemsOn(SHU, T, 0.9);
-    if (t > tpe - 0.3) pearls.forEach((p, i) => { p.visible = true; const a = i / 8 * 6.28 - T * 0.5; A(p, Math.cos(a) * 0.75, 2.0, Math.sin(a) * 0.75); });
+    if (t > td - 0.3) gemsOn(SHU, T, 0.72);
+    if (t > tpe - 0.3) pearls.forEach((p, i) => { p.visible = true; const a = i / 8 * 6.28 - T * 0.5; A(p, Math.cos(a) * 0.6, 1.6, Math.sin(a) * 0.6); });
     if (t > te - 0.3) setSparks(T, DUO2.clone().add(V(0, 0.4, 0)), 1.1, 2.6, 0xffe08a, 0.8);
     return shot('s3', 8.4, 1.6, 2.4);
   },
   dentro(t, d, cue, T) {
     const tl = cue.litros ?? d * 0.15, to = cue.oud ?? d * 0.35, tp = cue.pruebas ?? d * 0.75, tw = cue.mundo ?? d * 0.9;
     ped(DUO2);
-    if (t < tp - 0.3) { P(flaskS, t, 0.05, 1.6); A(flaskS, -0.55, 0.18, 0.2); P(tagL, t, tl - 0.3, 0.75); A(tagL, -0.55, 2.05, 0.3);
+    if (t < tp - 0.3) { P(flaskS, t, 0.05, 1.6); A(flaskS, -0.55, 0.18, 0.2); P(tagL, t, tl - 0.3, 0.75); A(tagL, 0.55, 2.1, 0.3);
       if (t > to - 0.3) ingS.forEach((o, i) => { P(o, t, to - 0.3 + i * 0.35, 0.5); const a = T * 0.6 + i * 2.1; A(o, 0.6 + Math.cos(a) * 0.4, 1.0 + i * 0.35, Math.sin(a) * 0.3); }); return shot('s4', 7.0, 1.3); }
     bot(OUD, -0.5, 0.3, 0.45, T, { look: [0.6, 0.2], rotY: 0.4, mood: 'smile', armR: 1.6 }); P(tagP, t, tp - 0.3, 0.75); A(tagP, 0.5, 1.9, 0.3);
     strips5.forEach((s, i) => { P(s, t, tp - 0.2 + i * 0.08, 0.4); A(s, 0.2 + i * 0.18, 0.18, 0.5 - i * 0.05); s.rotation.z = 0.1 * Math.sin(T * 2 + i); });
