@@ -21,7 +21,7 @@ Restaurante elegante de Nueva York, de noche. Rosa cena sola junto a una velita.
 ### 2. Ella se presenta (14 s)
 Poison sale de la niebla y se pone del otro lado de la mesa.
 - **ROSA:** ¿Y tú quién eres?
-- **POISON:** Me llamo Poison. Me creó Dior. Veneno... para los amigos.
+- **POISON:** Me llamo Poison. Me creó Dior, la casa francesa. Veneno... para los amigos.
 - **ROSA:** ¡¿Veneno?!
 
 ### 3. El mesero (13 s)
