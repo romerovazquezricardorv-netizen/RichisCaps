@@ -4,11 +4,11 @@ las bombas modernas tienen pistón, resorte, válvula de bola, tubo buzo y una b
 la mayoría se engargolan (prensan) al cuello del frasco.
 """
 N = 1
-TITULO = "El atomizador, pieza por pieza"
+TITULO = "El atomizador"
 SALIDA = "fabrica-01-atomizador.mp4"
 ESCENA = "fab_atomizador.js"
 BEATS = [
- ("gancho", "PIEZA POR PIEZA", "n", "Tu perfume esconde una bomba{bomba} diminuta. Vamos a armarla pieza por pieza{t}."),
+ ("gancho", "¿UNA BOMBA?", "n", "Tu perfume esconde una bomba{bomba} diminuta{t}. Vamos a armarla."),
  ("popote", "UN ATOMIZADOR", "n", "Si soplas fuerte sobre un popote{popote} metido en el perfume, el líquido sube{sube} y sale volando en gotitas{gotas}. Ya tienes un atomizador{t}."),
  ("soplar", "¿SOPLAR?", "r", "Pero soplar cada vez{t}... te deja sin aire{mareo}."),
  ("perilla", "LA PERILLA", "n", "Entonces le pones una perilla{t} de hule: la aprietas{aprieta} y sopla por ti{antes}."),

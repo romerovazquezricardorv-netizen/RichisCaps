@@ -421,7 +421,6 @@ function camOrbit(lt, d, tgt, r, a0, a1, h, fov = 38) {
 
 // ================================================================== VIDEO 5: UN PERFUME DESDE CERO
 const stand = reg(makeStand(3.4, 2.4)); stand.add(blob(2.2));
-{ const pl = plate('PIEZA × PIEZA', 1.3); pl.position.set(0, 0.11, 1.215); stand.add(pl); }
 const Y0 = stand.userData.topY;
 const LIMON = 0xf2d63a, ROSA = 0xf06a9a, MADERA_L = 0x9a5a2e, ALC = 0xeaf6ff;
 // ---- frasco principal con capas

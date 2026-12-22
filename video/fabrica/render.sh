@@ -1,5 +1,5 @@
 #!/bin/bash
-# Render completo de un video «pieza por pieza»: escena 3D a 60 fps + audio -> video/<SALIDA>
+# Render completo de un video de fabricación: escena 3D a 60 fps + audio -> video/<SALIDA>
 # Uso: fabrica/render.sh <video> [fps]
 set -e
 cd "$(dirname "$0")/.."

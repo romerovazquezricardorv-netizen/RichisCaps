@@ -5,7 +5,7 @@ almizcles (fondo) son poco volátiles. El concentrado se diluye en alcohol; un e
 para que no se enturbie.
 """
 N = 5
-TITULO = "El perfume desde cero, pieza por pieza"
+TITULO = "El perfume desde cero"
 SALIDA = "fabrica-05-perfume-desde-cero.mp4"
 ESCENA = "fab_formula.js"
 BEATS = [

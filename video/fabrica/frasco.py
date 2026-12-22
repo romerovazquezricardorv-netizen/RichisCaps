@@ -5,7 +5,7 @@ fundido a unos 1,500 °C. Una gota de vidrio fundido va a un molde y se sopla co
 (recocido) para quitar tensiones. Fondos gruesos = peso, estabilidad y apariencia de lujo. Inspección automática.
 """
 N = 2
-TITULO = "El frasco de vidrio, pieza por pieza"
+TITULO = "El frasco de vidrio"
 SALIDA = "fabrica-02-frasco-de-vidrio.mp4"
 ESCENA = "fab_frasco.js"
 BEATS = [

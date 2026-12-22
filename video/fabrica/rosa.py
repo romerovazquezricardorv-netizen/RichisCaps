@@ -5,7 +5,7 @@ separa en un vaso florentino; el agua que queda es agua de rosas (cosmética y r
 es sintética o reconstruida.
 """
 N = 3
-TITULO = "El olor de una rosa, pieza por pieza"
+TITULO = "El olor de una rosa"
 SALIDA = "fabrica-03-olor-de-rosa.mp4"
 ESCENA = "fab_rosa.js"
 BEATS = [

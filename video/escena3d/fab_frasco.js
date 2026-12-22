@@ -421,7 +421,6 @@ function camOrbit(lt, d, tgt, r, a0, a1, h, fov = 38) {
 
 // ================================================================== VIDEO 2: EL FRASCO DE VIDRIO, PIEZA POR PIEZA
 const stand = reg(makeStand(3.4, 2.4)); stand.add(blob(2.2));
-{ const pl = plate('PIEZA × PIEZA', 1.3); pl.position.set(0, 0.11, 1.215); stand.add(pl); }
 const Y0 = stand.userData.topY;
 TEX.arena = canvasTex(512, 512, (x, w, h) => { const r = rng(41); x.fillStyle = '#e6c88e'; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 2600; i++) { x.fillStyle = r() < 0.5 ? 'rgba(150,110,50,0.5)' : 'rgba(255,245,210,0.6)'; x.beginPath(); x.arc(r() * w, r() * h, 1 + r() * 2.2, 0, 7); x.fill(); } }, [2, 2]);

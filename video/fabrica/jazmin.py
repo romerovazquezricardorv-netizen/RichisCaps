@@ -5,7 +5,7 @@ absoluto. Hoy casi no se usa por costosa; se usa extracción con solventes (p. e
 alcohol, el absoluto. Para 1 kg de absoluto de jazmín se citan millones de flores.
 """
 N = 4
-TITULO = "El olor del jazmín, pieza por pieza"
+TITULO = "El olor del jazmín"
 SALIDA = "fabrica-04-olor-de-jazmin.mp4"
 ESCENA = "fab_jazmin.js"
 BEATS = [
