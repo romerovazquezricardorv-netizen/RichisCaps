@@ -10,7 +10,10 @@ const timeline = await (await fetch(Q.get('tl'))).json();
 const anton = new FontFace('Anton', 'url(/escena3d/fuentes/anton.ttf)');
 await anton.load(); document.fonts.add(anton);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+// ganchos de estilo (los videos de estilos los rellenan; en «fab» quedan vacíos)
+let MATHOOK = null, GLASSHOOK = null, MESHHOOK = null, SEGK = 1, EMITGEO = null;
+const segs = (n, min = 3) => Math.max(min, Math.round(n * SEGK));
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: typeof ESTILO !== 'undefined' && ESTILO !== 'fab' });
 renderer.setPixelRatio(1); renderer.setSize(W, H);
 document.body.appendChild(renderer.domElement);
 const out2d = document.createElement('canvas'); out2d.width = W; out2d.height = H;
@@ -135,6 +138,7 @@ function hatch(m, dens = 13) {
 }
 const _mats = new Map();
 function toon(color, o = {}) {
+  if (MATHOOK) { const k = 'H' + color + JSON.stringify(Object.keys(o).map(k => [k, o[k] && o[k].uuid ? o[k].uuid : o[k]])); if (_mats.has(k)) return _mats.get(k); const m = MATHOOK(color, o); m.userData.col = color; _mats.set(k, m); return m; }
   const k = color + JSON.stringify(Object.keys(o).map(k => [k, o[k] && o[k].uuid ? o[k].uuid : o[k]]));
   if (_mats.has(k)) return _mats.get(k);
   const { noLine, plain, ...rest } = o;
@@ -145,6 +149,7 @@ function toon(color, o = {}) {
   _mats.set(k, m); return m;
 }
 function glassMat(color = 0xe2f4ff, opacity = 0.3) {
+  if (GLASSHOOK) { const m = GLASSHOOK(color, opacity); m.userData.col = color; m.userData.glass = true; return m; }
   const m = new THREE.MeshToonMaterial({ color, gradientMap, transparent: true, opacity, depthWrite: false, side: THREE.FrontSide });
   m.userData.outlineParameters = { visible: false };   // el contorno del vidrio se dibuja con glassFrame / glassRings
   return m;
@@ -164,20 +169,21 @@ function resetWorld() {
   for (const o of KEEP) { o.visible = o.userData.v0; o.position.copy(o.userData.p0); o.rotation.copy(o.userData.r0); o.scale.copy(o.userData.s0); }
 }
 const show = (...os) => os.forEach(o => (o.visible = true));
-function mesh(geo, mat, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(geo, typeof mat === 'number' ? toon(mat) : mat); m.position.set(x, y, z); return m; }
-const box = (w, h, d, mat, r = 0.06) => mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), mat);
-const cyl = (rt, rb, h, mat, seg = 40) => mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
-const sph = (r, mat, seg = 32) => mesh(new THREE.SphereGeometry(r, seg, Math.max(8, seg / 2)), mat);
-const tor = (r, t, mat, seg = 48) => mesh(new THREE.TorusGeometry(r, t, 12, seg), mat);
-const lathe = (pts, mat, seg = 48) => mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg), mat);
+function mesh(geo, mat, x = 0, y = 0, z = 0, prim = null) { const m = new THREE.Mesh(geo, typeof mat === 'number' ? toon(mat) : mat); m.position.set(x, y, z); m.userData.prim = prim; if (MESHHOOK) MESHHOOK(m); return m; }
+const box = (w, h, d, mat, r = 0.06) => mesh(SEGK < 1 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), mat, 0, 0, 0, { t: 'box', w, h, d });
+const cyl = (rt, rb, h, mat, seg = 40) => mesh(new THREE.CylinderGeometry(rt, rb, h, segs(seg, 5)), mat, 0, 0, 0, { t: 'cyl', rt, rb, h });
+const sph = (r, mat, seg = 32) => mesh(new THREE.SphereGeometry(r, segs(seg, 6), Math.max(SEGK < 1 ? 4 : 8, segs(seg / 2, 4))), mat, 0, 0, 0, { t: 'sph', r });
+const tor = (r, t, mat, seg = 48) => mesh(new THREE.TorusGeometry(r, t, segs(12, 4), segs(seg, 8)), mat, 0, 0, 0, { t: 'tor', r, tt: t });
+const lathe = (pts, mat, seg = 48) => mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), segs(seg, 6)), mat, 0, 0, 0, { t: 'lathe', pts });
 function grp(...kids) { const g = new THREE.Group(); kids.forEach(k => g.add(k)); return g; }
 function tube(points, r, mat, seg = 64) {
   const curve = new THREE.CatmullRomCurve3(points.map(p => Array.isArray(p) ? V(...p) : p));
-  return mesh(new THREE.TubeGeometry(curve, seg, r, 12, false), mat);
+  return mesh(new THREE.TubeGeometry(curve, segs(seg, 8), r, segs(12, 4), false), mat, 0, 0, 0, { t: 'tube', curve, r });
 }
 function helix(r, h, turns, tubeR, mat) {
   const pts = []; for (let i = 0; i <= turns * 40; i++) { const a = i / 40 * Math.PI * 2; pts.push(V(Math.cos(a) * r, i / (turns * 40) * h, Math.sin(a) * r)); }
-  return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), turns * 40, tubeR, 8, false), mat);
+  const curve = new THREE.CatmullRomCurve3(pts);
+  return mesh(new THREE.TubeGeometry(curve, turns * 40, tubeR, segs(8, 4), false), mat, 0, 0, 0, { t: 'tube', curve, r: tubeR });
 }
 
 // contorno de cómic para vidrio: bordes de una caja redondeada como tubitos oscuros, más un brillo blanco
@@ -367,7 +373,7 @@ function layer(r, color) { const m = cyl(r, r, 1, color, 40); m.geometry.transla
 // ------------------------------------------------------------------ partículas (función pura del tiempo)
 function makeEmitter(n, color, r = 0.06, o = {}) {
   const mat = o.mat || toon(color, { noLine: !o.line });
-  const im = new THREE.InstancedMesh(o.geo || new THREE.SphereGeometry(r, 12, 8), mat, n);
+  const im = new THREE.InstancedMesh(o.geo || (EMITGEO ? EMITGEO(r) : new THREE.SphereGeometry(r, segs(12, 5), segs(8, 4))), mat, n);
   im.frustumCulled = false; im.userData.n = n; reg(im); return im;
 }
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3();

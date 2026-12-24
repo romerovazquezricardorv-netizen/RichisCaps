@@ -161,34 +161,59 @@ def marimba(f, d=0.5, v=0.12):
     return v * (np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * f * 4.0 * t) * np.exp(-t * 30)) * np.exp(-t * 7)
 
 
-def musica(total, seed=0):
+def nota(f, d, v, inst):
+    t = np.arange(int(d * SR)) / SR
+    if inst == "chip":   # onda cuadrada de videojuego
+        return v * 0.5 * np.sign(np.sin(2 * np.pi * f * t)) * np.exp(-t * 5) * (t < d * 0.9)
+    if inst == "synth":  # diente de sierra suave
+        x = 2 * ((f * t) % 1) - 1
+        return v * 0.6 * x * np.minimum(1, t * 40) * np.exp(-t * 3)
+    if inst == "pad":    # colchón lento
+        return v * 0.8 * (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * f * 2.003 * t)) * np.minimum(1, t * 4) * np.exp(-t * 1.2)
+    if inst == "pluck":  # cuerda pulsada
+        return v * (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 12)) * np.exp(-t * 9)
+    if inst == "piano":
+        return v * (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 4) + 0.15 * np.sin(2 * np.pi * f * 3 * t) * np.exp(-t * 8)) * np.exp(-t * 2.5)
+    return marimba(f, d, v)
+
+
+def musica(total, seed=0, inst="marimba"):
     hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-    bpm = 104; beat = 60 / bpm
-    out = np.zeros(int((total + 2) * SR))
-    prog = [(60, 64, 67), (57, 60, 64), (65, 69, 72), (67, 71, 74)]  # C Am F G
+    bpm = {"chip": 120, "synth": 100, "pad": 84, "pluck": 108, "piano": 80}.get(inst, 104); beat = 60 / bpm
+    out = np.zeros(int((total + 3) * SR))
+    prog = {"synth": [(57, 60, 64), (53, 57, 60), (60, 64, 67), (55, 59, 62)], "pad": [(57, 60, 64), (53, 57, 60), (60, 64, 67), (55, 59, 62)],
+            "piano": [(60, 64, 67), (57, 60, 64), (53, 57, 60), (55, 59, 62)]}.get(inst, [(60, 64, 67), (57, 60, 64), (65, 69, 72), (67, 71, 74)])
+    vol = {"chip": 0.03, "synth": 0.04, "pad": 0.05, "piano": 0.06}.get(inst, 0.05)
     r = np.random.default_rng(seed)
     melo = [0, 2, 1, 2, 0, 1, 2, 1]
     n = 0; t = 0.0
+    def put(x, tt):
+        a = int(tt * SR); out[a:a + len(x)] += x[:len(out) - a]
     while t < total + 1:
         ch = prog[(n // 8) % 4]
-        if n % 2 == 0:
-            x = marimba(hz(ch[melo[n % 8]] + 12), 0.45, 0.05)
-            a = int(t * SR); out[a:a + len(x)] += x[:len(out) - a]
-        if n % 4 == 0:
-            x = marimba(hz(ch[0] - 12), 0.8, 0.07)
-            a = int(t * SR); out[a:a + len(x)] += x[:len(out) - a]
-        if n % 2 == 1 and r.random() < 0.5:
-            x = marimba(hz(ch[2] + 12), 0.3, 0.025)
-            a = int(t * SR); out[a:a + len(x)] += x[:len(out) - a]
-        # hi-hat suave
-        hh = r.normal(0, 1, int(0.04 * SR)) * np.exp(-np.arange(int(0.04 * SR)) / SR * 120) * 0.01
-        a = int(t * SR); out[a:a + len(hh)] += hh[:len(out) - a]
+        if inst == "pad":
+            if n % 8 == 0:
+                for m in ch: put(nota(hz(m), beat * 4.5, vol, "pad"), t)
+                put(nota(hz(ch[0] - 12), beat * 4.5, vol * 1.2, "pad"), t)
+            if n % 2 == 0 and r.random() < 0.6: put(nota(hz(ch[melo[n % 8]] + 12), 0.6, vol * 0.5, "piano"), t)
+        else:
+            if n % 2 == 0: put(nota(hz(ch[melo[n % 8]] + 12), 0.45, vol, inst), t)
+            if n % 4 == 0: put(nota(hz(ch[0] - 12), 0.8, vol * 1.4, "pluck" if inst == "chip" else inst), t)
+            if n % 2 == 1 and r.random() < 0.5: put(nota(hz(ch[2] + 12), 0.3, vol * 0.5, inst), t)
+            if inst == "synth" and n % 8 == 0:
+                for m in ch: put(nota(hz(m), beat * 4, vol * 0.5, "pad"), t)
+        if inst not in ("pad", "piano"):
+            hh = r.normal(0, 1, int(0.04 * SR)) * np.exp(-np.arange(int(0.04 * SR)) / SR * 120) * (0.014 if inst == "chip" else 0.01)
+            put(hh, t)
         t += beat / 2; n += 1
     return out[:int(total * SR)]
 
 
 def sfx(tipo):
     t = np.arange(int(0.35 * SR)) / SR
+    if tipo == "blip":  # título en estilo videojuego
+        f = np.where(t < 0.06, 660, 990)
+        return 0.1 * np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-t * 14) * (t < 0.16)
     if tipo == "pop":  # título
         f = 520 * np.exp(-t * 6) + 300
         return 0.18 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 18)
@@ -212,13 +237,13 @@ def mezclar(bloques, total, M, dst, voz_wav=None):
             x = x / (np.abs(x).max() + 1e-9) * 0.85
             a = int(bl["t0"] * SR); voz[a:a + len(x)] += x[:len(voz) - a]
     voz = voz[:n]
-    mus = musica(total)
+    mus = musica(total, inst=getattr(M, 'MUSICA', 'marimba'))
     env = np.convolve((np.abs(voz) > 0.02).astype(float), np.ones(SR // 4) / (SR // 4), "same")
     mus *= 1 - 0.45 * np.clip(env * 3, 0, 1)
     fx = np.zeros(n + SR)
     for bl, (esc, tit, col, txt) in zip(bloques, M.BEATS):
         ta = bl["cues"].get("t", bl["t0"] + 0.1)
-        x = sfx("mal" if col == "r" else "pop")
+        x = sfx("mal" if col == "r" else ("blip" if getattr(M, 'MUSICA', '') == "chip" else "pop"))
         a = int(ta * SR); fx[a:a + len(x)] += x[:len(fx) - a]
     mix = voz + mus + fx[:n]
     mix /= max(1, np.abs(mix).max() / 0.95)
