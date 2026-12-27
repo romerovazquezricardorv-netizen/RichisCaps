@@ -27,7 +27,7 @@ window.renderAt = t => {
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
   ctx.clearRect(0, 0, W, H); BG(ctx, t);
-  if (S.outline) outline.render(scene, camera); else renderer.render(scene, camera);
+  if (S.render3d) S.render3d(outline); else if (S.outline) outline.render(scene, camera); else renderer.render(scene, camera);
   ctx.imageSmoothingEnabled = S.smooth;
   if (POST) POST(ctx, renderer.domElement); else ctx.drawImage(renderer.domElement, 0, 0, W, H);
   ctx.imageSmoothingEnabled = true;

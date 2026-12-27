@@ -76,7 +76,7 @@ function makeVial(color = COL.MORADO, h = 1.2, capC = COL.ORO, text = '') {
 // ---- planta de hojitas (pasto/arbusto)
 function makeTuft(color = COL.VERDE, n = 9, h = 0.9, seed = 3) {
   const g = new THREE.Group(); const R = rng(seed);
-  for (let i = 0; i < n; i++) { const l = cyl(0.0, 0.06, h * (0.7 + R() * 0.5), color, 6); const a = i / n * Math.PI * 2; l.position.set(Math.cos(a) * 0.08, l.geometry.parameters.height / 2, Math.sin(a) * 0.08); l.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35); g.add(l); }
+  for (let i = 0; i < n; i++) { const hh = h * (0.7 + R() * 0.5); const l = cyl(0.0, 0.06, hh, color, 6); const a = i / n * Math.PI * 2; l.position.set(Math.cos(a) * 0.08, hh / 2, Math.sin(a) * 0.08); l.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35); g.add(l); }
   return g;
 }
 // ---- árbol de bloques
