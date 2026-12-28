@@ -1240,7 +1240,7 @@ function actua(b, lt, o = {}) {
   P.chest.scale.set(1 + br * 0.6, 1 + br, 1 + br * 0.6);
   P.spine.rotation.z = Math.sin(T * 1.6) * 0.035; P.chest.rotation.z = Math.sin(T * 1.6 + 0.7) * 0.04; P.neck.rotation.z = Math.sin(T * 1.6 + 1.3) * 0.05;
   const bl = (T * 0.9) % 3.2; P.eyes.scale.y = bl < 0.12 ? 0.12 : 1;
-  const lk = o.look || [0, 0]; P.pup.forEach(p => { p.position.x += lk[0] * 0.045; p.position.y += lk[1] * 0.045; });
+  const lk = o.look || [0, 0]; const lK = P.lookK || 0.045; P.pup.forEach(p => { p.position.x += lk[0] * lK; p.position.y += lk[1] * lK; });
   P.chest.rotation.y = lk[0] * 0.12;
   // brazos en reposo, codos un poco doblados
   P.shL.rotation.z = -0.14 + Math.sin(T * 2.2) * 0.05; P.shR.rotation.z = 0.14 - Math.sin(T * 2.2) * 0.05;
@@ -1252,23 +1252,31 @@ function actua(b, lt, o = {}) {
   if (o.point) { const k = o.point, sh = k > 0 ? P.shR : P.shL, el = k > 0 ? P.elR : P.elL; sh.rotation.z = k * 1.45; sh.rotation.x = -0.25; el.rotation.x = -0.05; P.chest.rotation.z += k * 0.07; P.spine.rotation.z += k * 0.04; }
   if (o.cheer) { const w = Math.sin(T * 10) * 0.25; P.shL.rotation.z = -2.5 + w; P.shR.rotation.z = 2.5 - w; P.elL.rotation.z = -0.4 - w; P.elR.rotation.z = 0.4 + w; P.elL.rotation.x = P.elR.rotation.x = 0; P.open.visible = true; P.smile.visible = false; P.open.scale.y = 0.8; }
   if (o.shrug) { P.shL.rotation.z = -0.75; P.shR.rotation.z = 0.75; P.elL.rotation.x = P.elR.rotation.x = -1.3; P.elL.rotation.y = 0.5; P.elR.rotation.y = -0.5; P.neck.rotation.z += Math.sin(T * 2) * 0.12; P.chest.scale.y *= 1.03; }
-  if (o.sad) { P.spine.rotation.x = 0.18; P.chest.rotation.x = 0.22; P.neck.rotation.x = 0.15; P.eyes.scale.y *= 0.6; P.smile.rotation.z = 0; P.smile.position.y = -0.05; P.shL.rotation.z = -0.04; P.shR.rotation.z = 0.04; }
-  if (o.scared) { P.chest.position.x += Math.sin(T * 50) * 0.012; P.eyes.scale.set(1.25, 1.25 * P.eyes.scale.y, 1); P.shL.rotation.z = -2.1; P.shR.rotation.z = 2.1; P.elL.rotation.z = -0.8; P.elR.rotation.z = 0.8; P.spine.rotation.x = -0.12; P.chest.rotation.x = -0.15; P.open.visible = true; P.smile.visible = false; }
-  if (o.walk) { const w = Math.sin(T * 9); P.thL.rotation.x = w * 0.55; P.thR.rotation.x = -w * 0.55; P.knL.rotation.x = Math.max(0, -w) * 0.7; P.knR.rotation.x = Math.max(0, w) * 0.7;
+  if (o.sad) { P.spine.rotation.x = 0.18; P.chest.rotation.x = 0.22; P.neck.rotation.x = 0.15; P.eyes.scale.y *= 0.6; P.smile.rotation.z = 0; P.smile.position.y = P.humano ? -0.014 : -0.05; P.shL.rotation.z = -0.04; P.shR.rotation.z = 0.04; }
+  if (o.scared) { P.chest.position.x += Math.sin(T * 50) * (P.humano ? 0.003 : 0.012); P.eyes.scale.set(1.25, 1.25 * P.eyes.scale.y, 1); P.shL.rotation.z = -2.1; P.shR.rotation.z = 2.1; P.elL.rotation.z = -0.8; P.elR.rotation.z = 0.8; P.spine.rotation.x = -0.12; P.chest.rotation.x = -0.15; P.open.visible = true; P.smile.visible = false; }
+  if (o.walk && !P.humano) { const w = Math.sin(T * 9); P.thL.rotation.x = w * 0.55; P.thR.rotation.x = -w * 0.55; P.knL.rotation.x = Math.max(0, -w) * 0.7; P.knR.rotation.x = Math.max(0, w) * 0.7;
     P.shL.rotation.x = -w * 0.45; P.shR.rotation.x = w * 0.45; P.spine.rotation.y = w * 0.08; P.chest.rotation.y -= w * 0.1; b.position.y += Math.abs(w) * 0.04; }
-  if (o.jump) { const ph = (T * 0.8) % 1; const j = Math.max(0, Math.sin(ph * Math.PI * 2)); const sq = ph > 0.5 ? Math.sin((ph - 0.5) * Math.PI * 2) : 0;
+  if (o.jump && !P.humano) { const ph = (T * 0.8) % 1; const j = Math.max(0, Math.sin(ph * Math.PI * 2)); const sq = ph > 0.5 ? Math.sin((ph - 0.5) * Math.PI * 2) : 0;
     b.position.y += j * 0.5; P.hips.scale.set(1 + sq * 0.12, 1 - sq * 0.15, 1 + sq * 0.12); P.spine.scale.y = 1 + j * 0.08; P.shL.rotation.z = -0.4 - j * 1.6; P.shR.rotation.z = 0.4 + j * 1.6; P.knL.rotation.x = P.knR.rotation.x = sq * 0.6; P.thL.rotation.x = P.thR.rotation.x = -sq * 0.4; }
   if (o.hold) { P.shL.rotation.z = -0.35; P.shR.rotation.z = 0.35; P.shL.rotation.x = P.shR.rotation.x = -0.9; P.elL.rotation.x = P.elR.rotation.x = -0.7; P.elL.rotation.y = 0.6; P.elR.rotation.y = -0.6; }
   if (o.nose) { P.shR.rotation.z = 0.45; P.shR.rotation.x = -1.2; P.elR.rotation.x = -1.6; P.elR.rotation.y = -0.6; P.neck.rotation.x = -0.1; }
   if (o.think) { P.shR.rotation.z = 0.3; P.shR.rotation.x = -0.9; P.elR.rotation.x = -2.0; P.elR.rotation.y = -0.5; P.neck.rotation.z += 0.15; P.pup.forEach(p => (p.position.y += 0.05)); }
   if (o.lean) { P.spine.rotation.z += o.lean * 0.15; P.chest.rotation.z += o.lean * 0.2; P.neck.rotation.z += o.lean * 0.1; }
   if (o.bow) { const k = o.bow; P.spine.rotation.x += 0.3 * k; P.chest.rotation.x += 0.35 * k; P.neck.rotation.x += 0.2 * k; }
+  if (P.humano) fisica(b, lt, o);
   return b;
 }
 
 // ================================================================== utilidades de escena para los videos «escultura»
 // accesorio pegado a un hueso del personaje (oculto por defecto; se muestra en la escena que lo necesite)
-function accesorio(ch, obj, hueso = 'chest', x = 0, y = 0, z = 0) { ch.userData.P[hueso].add(obj); obj.position.set(x, y, z); obj.visible = false; keep(obj); return obj; }
+function accesorio(ch, obj, hueso = 'chest', x = 0, y = 0, z = 0, o = {}) {
+  const P = ch.userData.P;
+  if (P.humano) {   // en personas, lo que en el frasco iba a la altura de la cara va a la cabeza (escala de cabeza humana)
+    if (hueso === 'cuello') { P.neck.add(obj); obj.position.set(x * 0.25, 0.05 + y * 0.1, 0.05); obj.scale.multiplyScalar(0.5); }
+    else if (hueso === 'chest' || hueso === 'neck') { const yc = hueso === 'neck' ? y + 0.36 : y, k = o.k ?? 0.32; P.head.add(obj); obj.position.set(x * k, (yc - 0.08) * k + 0.022, z * k + (o.dz ?? 0.03)); obj.scale.multiplyScalar(k); }
+    else { P[hueso].add(obj); obj.position.set(x * 0.6, y * 0.6, z * 0.5); obj.scale.multiplyScalar(0.6); }
+  } else { P[hueso === 'cuello' ? 'neck' : hueso].add(obj); obj.position.set(x, y, z); }
+  obj.visible = false; keep(obj); return obj; }
 // colocador: fija posición/giro y anima con actua()
 function colocador(ch, seed = 0) { return (lt, x, z, ry = 0, o = {}) => { ch.position.set(x, 0, z); ch.rotation.y = ry; return actua(ch, lt, { seed, ...o }); }; }
 function makeX(color = 0xe0342a, s = 0.6) { const g = new THREE.Group(); [-1, 1].forEach(k => { const b = box(s, s * 0.2, s * 0.2, color, 0.04); b.rotation.z = k * Math.PI / 4; g.add(b); }); return g; }
