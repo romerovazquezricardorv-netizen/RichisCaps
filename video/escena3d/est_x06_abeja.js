@@ -1240,7 +1240,7 @@ function actua(b, lt, o = {}) {
   P.chest.scale.set(1 + br * 0.6, 1 + br, 1 + br * 0.6);
   P.spine.rotation.z = Math.sin(T * 1.6) * 0.035; P.chest.rotation.z = Math.sin(T * 1.6 + 0.7) * 0.04; P.neck.rotation.z = Math.sin(T * 1.6 + 1.3) * 0.05;
   const bl = (T * 0.9) % 3.2; P.eyes.scale.y = bl < 0.12 ? 0.12 : 1;
-  const lk = o.look || [0, 0]; P.pup.forEach(p => { p.position.x += lk[0] * 0.045; p.position.y += lk[1] * 0.045; });
+  const lk = o.look || [0, 0]; const lK = P.lookK || 0.045; P.pup.forEach(p => { p.position.x += lk[0] * lK; p.position.y += lk[1] * lK; });
   P.chest.rotation.y = lk[0] * 0.12;
   // brazos en reposo, codos un poco doblados
   P.shL.rotation.z = -0.14 + Math.sin(T * 2.2) * 0.05; P.shR.rotation.z = 0.14 - Math.sin(T * 2.2) * 0.05;
@@ -1252,23 +1252,31 @@ function actua(b, lt, o = {}) {
   if (o.point) { const k = o.point, sh = k > 0 ? P.shR : P.shL, el = k > 0 ? P.elR : P.elL; sh.rotation.z = k * 1.45; sh.rotation.x = -0.25; el.rotation.x = -0.05; P.chest.rotation.z += k * 0.07; P.spine.rotation.z += k * 0.04; }
   if (o.cheer) { const w = Math.sin(T * 10) * 0.25; P.shL.rotation.z = -2.5 + w; P.shR.rotation.z = 2.5 - w; P.elL.rotation.z = -0.4 - w; P.elR.rotation.z = 0.4 + w; P.elL.rotation.x = P.elR.rotation.x = 0; P.open.visible = true; P.smile.visible = false; P.open.scale.y = 0.8; }
   if (o.shrug) { P.shL.rotation.z = -0.75; P.shR.rotation.z = 0.75; P.elL.rotation.x = P.elR.rotation.x = -1.3; P.elL.rotation.y = 0.5; P.elR.rotation.y = -0.5; P.neck.rotation.z += Math.sin(T * 2) * 0.12; P.chest.scale.y *= 1.03; }
-  if (o.sad) { P.spine.rotation.x = 0.18; P.chest.rotation.x = 0.22; P.neck.rotation.x = 0.15; P.eyes.scale.y *= 0.6; P.smile.rotation.z = 0; P.smile.position.y = -0.05; P.shL.rotation.z = -0.04; P.shR.rotation.z = 0.04; }
-  if (o.scared) { P.chest.position.x += Math.sin(T * 50) * 0.012; P.eyes.scale.set(1.25, 1.25 * P.eyes.scale.y, 1); P.shL.rotation.z = -2.1; P.shR.rotation.z = 2.1; P.elL.rotation.z = -0.8; P.elR.rotation.z = 0.8; P.spine.rotation.x = -0.12; P.chest.rotation.x = -0.15; P.open.visible = true; P.smile.visible = false; }
-  if (o.walk) { const w = Math.sin(T * 9); P.thL.rotation.x = w * 0.55; P.thR.rotation.x = -w * 0.55; P.knL.rotation.x = Math.max(0, -w) * 0.7; P.knR.rotation.x = Math.max(0, w) * 0.7;
+  if (o.sad) { P.spine.rotation.x = 0.18; P.chest.rotation.x = 0.22; P.neck.rotation.x = 0.15; P.eyes.scale.y *= 0.6; P.smile.rotation.z = 0; P.smile.position.y = P.humano ? -0.014 : -0.05; P.shL.rotation.z = -0.04; P.shR.rotation.z = 0.04; }
+  if (o.scared) { P.chest.position.x += Math.sin(T * 50) * (P.humano ? 0.003 : 0.012); P.eyes.scale.set(1.25, 1.25 * P.eyes.scale.y, 1); P.shL.rotation.z = -2.1; P.shR.rotation.z = 2.1; P.elL.rotation.z = -0.8; P.elR.rotation.z = 0.8; P.spine.rotation.x = -0.12; P.chest.rotation.x = -0.15; P.open.visible = true; P.smile.visible = false; }
+  if (o.walk && !P.humano) { const w = Math.sin(T * 9); P.thL.rotation.x = w * 0.55; P.thR.rotation.x = -w * 0.55; P.knL.rotation.x = Math.max(0, -w) * 0.7; P.knR.rotation.x = Math.max(0, w) * 0.7;
     P.shL.rotation.x = -w * 0.45; P.shR.rotation.x = w * 0.45; P.spine.rotation.y = w * 0.08; P.chest.rotation.y -= w * 0.1; b.position.y += Math.abs(w) * 0.04; }
-  if (o.jump) { const ph = (T * 0.8) % 1; const j = Math.max(0, Math.sin(ph * Math.PI * 2)); const sq = ph > 0.5 ? Math.sin((ph - 0.5) * Math.PI * 2) : 0;
+  if (o.jump && !P.humano) { const ph = (T * 0.8) % 1; const j = Math.max(0, Math.sin(ph * Math.PI * 2)); const sq = ph > 0.5 ? Math.sin((ph - 0.5) * Math.PI * 2) : 0;
     b.position.y += j * 0.5; P.hips.scale.set(1 + sq * 0.12, 1 - sq * 0.15, 1 + sq * 0.12); P.spine.scale.y = 1 + j * 0.08; P.shL.rotation.z = -0.4 - j * 1.6; P.shR.rotation.z = 0.4 + j * 1.6; P.knL.rotation.x = P.knR.rotation.x = sq * 0.6; P.thL.rotation.x = P.thR.rotation.x = -sq * 0.4; }
   if (o.hold) { P.shL.rotation.z = -0.35; P.shR.rotation.z = 0.35; P.shL.rotation.x = P.shR.rotation.x = -0.9; P.elL.rotation.x = P.elR.rotation.x = -0.7; P.elL.rotation.y = 0.6; P.elR.rotation.y = -0.6; }
   if (o.nose) { P.shR.rotation.z = 0.45; P.shR.rotation.x = -1.2; P.elR.rotation.x = -1.6; P.elR.rotation.y = -0.6; P.neck.rotation.x = -0.1; }
   if (o.think) { P.shR.rotation.z = 0.3; P.shR.rotation.x = -0.9; P.elR.rotation.x = -2.0; P.elR.rotation.y = -0.5; P.neck.rotation.z += 0.15; P.pup.forEach(p => (p.position.y += 0.05)); }
   if (o.lean) { P.spine.rotation.z += o.lean * 0.15; P.chest.rotation.z += o.lean * 0.2; P.neck.rotation.z += o.lean * 0.1; }
   if (o.bow) { const k = o.bow; P.spine.rotation.x += 0.3 * k; P.chest.rotation.x += 0.35 * k; P.neck.rotation.x += 0.2 * k; }
+  if (P.humano) fisica(b, lt, o);
   return b;
 }
 
 // ================================================================== utilidades de escena para los videos «escultura»
 // accesorio pegado a un hueso del personaje (oculto por defecto; se muestra en la escena que lo necesite)
-function accesorio(ch, obj, hueso = 'chest', x = 0, y = 0, z = 0) { ch.userData.P[hueso].add(obj); obj.position.set(x, y, z); obj.visible = false; keep(obj); return obj; }
+function accesorio(ch, obj, hueso = 'chest', x = 0, y = 0, z = 0, o = {}) {
+  const P = ch.userData.P;
+  if (P.humano) {   // en personas, lo que en el frasco iba a la altura de la cara va a la cabeza (escala de cabeza humana)
+    if (hueso === 'cuello') { P.neck.add(obj); obj.position.set(x * 0.25, 0.05 + y * 0.1, 0.05); obj.scale.multiplyScalar(0.5); }
+    else if (hueso === 'chest' || hueso === 'neck') { const yc = hueso === 'neck' ? y + 0.36 : y, k = o.k ?? 0.32; P.head.add(obj); obj.position.set(x * k, (yc - 0.08) * k + 0.022, z * k + (o.dz ?? 0.03)); obj.scale.multiplyScalar(k); }
+    else { P[hueso].add(obj); obj.position.set(x * 0.6, y * 0.6, z * 0.5); obj.scale.multiplyScalar(0.6); }
+  } else { P[hueso === 'cuello' ? 'neck' : hueso].add(obj); obj.position.set(x, y, z); }
+  obj.visible = false; keep(obj); return obj; }
 // colocador: fija posición/giro y anima con actua()
 function colocador(ch, seed = 0) { return (lt, x, z, ry = 0, o = {}) => { ch.position.set(x, 0, z); ch.rotation.y = ry; return actua(ch, lt, { seed, ...o }); }; }
 function makeX(color = 0xe0342a, s = 0.6) { const g = new THREE.Group(); [-1, 1].forEach(k => { const b = box(s, s * 0.2, s * 0.2, color, 0.04); b.rotation.z = k * Math.PI / 4; g.add(b); }); return g; }
@@ -1305,7 +1313,7 @@ const platano = reg(makePlatano(1.1));
 const olorPl = makeEmitter(40, 0xfff08a, 0.06);
 const sirena = reg(grp(cyl(0.3, 0.36, 0.42, 0xe0342a, 24), (() => { const b = cyl(0.42, 0.42, 0.1, 0x9aa6b2, 24); b.position.y = -0.25; return b; })()));
 const rayosS = Array.from({ length: 6 }, (_, i) => reg(box(0.06, 0.35, 0.06, 0xe0342a, 0.02)));
-const diana = reg(grp(...[0.42, 0.3, 0.18, 0.07].map((r, i) => { const c = cyl(r, r, 0.04 + i * 0.01, i % 2 ? COL.BLANCO : 0xe0342a, 32); c.rotation.x = Math.PI / 2; return c; })));
+const diana = reg(grp(...[0.32, 0.23, 0.14, 0.06].map((r, i) => { const c = cyl(r, r, 0.04 + i * 0.01, i % 2 ? COL.BLANCO : 0xe0342a, 32); c.rotation.x = Math.PI / 2; return c; })));
 const aguijon = reg(mesh(new THREE.ConeGeometry(0.06, 0.32, 12), 0x3a2414));
 const olorAl = makeEmitter(30, 0xfff08a, 0.05);
 // colmena (skep)
@@ -1314,7 +1322,7 @@ const colmena = reg(grp(lathe([[0.001, 0], [0.95, 0], [1.0, 0.3], [0.97, 0.7], [
 const iso = reg(makeMol([[0, 0, 0, 0x333333, 0.2], [0.45, 0.25, 0, 0xe0342a, 0.2], [-0.4, 0.3, 0, 0xe0342a, 0.2], [-0.4, -0.35, 0, 0x333333, 0.2], [0.9, 0, 0, 0x333333, 0.2], [1.35, 0.25, 0, 0x333333, 0.2], [1.8, 0, 0, 0x333333, 0.2], [2.25, 0.25, 0, 0x333333, 0.2], [1.8, -0.5, 0, 0x333333, 0.2]], [[0, 1], [0, 2], [0, 3], [1, 4], [4, 5], [5, 6], [6, 7], [6, 8]]));
 iso.children.forEach(c => c.position.x -= 0.9);
 const igual = reg(bigText('=', 0.6, '#241a14'));
-const dulces = [0xf5d03a, 0xf5d03a, 0xffe27a].map(c => reg(grp(box(0.5, 0.26, 0.26, c, 0.12), ...[-1, 1].map(k => { const t = mesh(new THREE.ConeGeometry(0.14, 0.2, 10), 0xfff8ec); t.rotation.z = k * Math.PI / 2; t.position.x = -k * 0.36; return t; }))));
+const dulces = [0xf5d03a, 0xf5d03a, 0xffe27a].map(c => reg(grp((() => { const b = sph(0.24, c, 24); b.scale.set(1.25, 0.9, 0.9); return b; })(), ...[-1, 1].map(k => { const t = mesh(new THREE.ConeGeometry(0.16, 0.24, 12), 0xfff2a0); t.rotation.z = -k * Math.PI / 2; t.position.x = k * 0.4; return t; }))));
 const lineas = [0, 1, 2].map(() => reg(box(0.55, 0.05, 0.05, COL.BLANCO, 0.02)));
 const piña = reg(grp((() => { const b = sph(0.38, 0xe0a030, 24); b.scale.set(1, 1.3, 1); return b; })(), ...Array.from({ length: 6 }, (_, i) => { const h = mesh(new THREE.ConeGeometry(0.08, 0.5, 6), 0x4f9a3a); const a = i / 6 * 6.28; h.position.set(Math.cos(a) * 0.08, 0.7, Math.sin(a) * 0.08); h.rotation.set(Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4); return h; })));
 const manzana = reg(grp(sph(0.36, 0xe0342a, 28), (() => { const t = cyl(0.025, 0.025, 0.2, 0x6a4a2a, 6); t.position.y = 0.4; return t; })()));
@@ -1327,7 +1335,7 @@ const sombrero = accesorio(bot, grp((() => { const a = cyl(0.85, 0.85, 0.05, 0xf
 const fraP = reg(makeVial(0xe0342a, 1.0, COL.ORO, 'FUERTE')); const tache = reg(makeX(0xe0342a, 0.7));
 
 const SCENES = {
-  gancho(lt, d, cue) { const p = C(cue, 'pica', 0.8); vuela(abejas[0], lt, lerp(-2, 0.35, easeOut(prog(lt, 0, p))), 1.4, 0.6, 0, 0);
+  gancho(lt, d, cue) { const p = C(cue, 'pica', 0.8); vuela(abejas[0], lt, lerp(-2, -0.55, easeOut(prog(lt, 0, p))), 1.0, 0.5, 0, 0);
     HP(lt, 0.6, 0.2, -0.2, { scared: lt > p }); if (lt > p && lt < p + 0.25) shake(pil, lt, 0.05);
     popIn(platano, lt, C(cue, 't', 2)); platano.position.set(-1.0, 2.4, 0); platano.rotation.z = Math.sin(lt * 2) * 0.15;
     emit(olorPl, lt, { t0: C(cue, 't', 2), origin: V(0.4, 1.2, 0.5), dir: V(-0.6, 1, 0), speed: 0.6, spread: 0.6, life: 1.8, seed: 2 });
@@ -1336,12 +1344,12 @@ const SCENES = {
     rayosS.forEach((r, i) => { if (lt < t) { r.visible = false; return; } show(r); const a = i / 6 * 6.28 + lt * 5; r.position.set(0.9 + Math.cos(a) * 0.65, 1.95, Math.sin(a) * 0.65); r.rotation.set(Math.PI / 2, 0, -a); r.rotation.order = 'YXZ'; r.rotation.y = -a; });
     emit(olorAl, lt, { t0: t, origin: V(-0.6, 1.2, 0.3), dir: V(0, 1, 0), speed: 0.5, spread: 0.8, life: 1.5, seed: 3 });
     return cam(lt, d, V(0.2, 1.5, 0), 6.4, 0.5, -0.1, 0.1); },
-  marca(lt, d, cue) { HP(lt, 0, 0.2, 0, { scared: 1 }); const t = C(cue, 't', 0.6); popIn(diana, lt, t); diana.position.set(0, 1.25, 0.6);
+  marca(lt, d, cue) { HP(lt, 0, 0.2, 0, { scared: 1 }); const t = C(cue, 't', 0.6); popIn(diana, lt, t); diana.position.set(0, 0.85, 0.45);
     const o = C(cue, 'otras', 1.6); abejas.slice(1, 5).forEach((a, i) => { if (lt < o + i * 0.2) { a.visible = false; return; } const k = easeOut(prog(lt, o + i * 0.2, o + i * 0.2 + 1.5)); const ang = i / 4 * 6.28 + 0.5;
       vuela(a, lt, lerp(Math.cos(ang) * 3, Math.cos(ang) * 1.1, k), lerp(2.8, 1.2 + Math.sin(ang) * 0.6, k), 0.3, i, Math.cos(ang) > 0 ? Math.PI : 0); });
     return cam(lt, d, V(0, 1.3, 0.2), 7.0, 0.5, -0.1, 0.1); },
-  aguijon(lt, d, cue) { show(diana); diana.position.set(0, 1.25, 0.6); HP(lt, 0, 0.2, 0, { sad: 1 }); show(aguijon); aguijon.position.set(0.05, 1.3, 0.76); aguijon.rotation.x = -Math.PI / 2;
-    emit(olorAl, lt, { t0: C(cue, 'sigue', 2), origin: V(0.05, 1.3, 0.8), dir: V(0, 1, 0.3), speed: 0.4, spread: 0.6, life: 1.8, seed: 4 });
+  aguijon(lt, d, cue) { show(diana); diana.position.set(0, 0.85, 0.45); HP(lt, 0, 0.2, 0, { sad: 1 }); show(aguijon); aguijon.position.set(0.05, 0.88, 0.62); aguijon.rotation.x = -Math.PI / 2;
+    emit(olorAl, lt, { t0: C(cue, 'sigue', 2), origin: V(0.05, 0.9, 0.7), dir: V(0, 1, 0.3), speed: 0.4, spread: 0.6, life: 1.8, seed: 4 });
     vuela(abejas[0], lt, lerp(0.4, 1.4, prog(lt, 0, 2)), lerp(1.4, 2.4, prog(lt, 0, 2)), 0.3, 0, Math.PI);
     return cam(lt, d, V(0, 1.3, 0.3), 5.4, 0.4, -0.12, 0.12, 40, 0.15); },
   colmena(lt, d, cue) { show(colmena); colmena.position.set(0, 0, -0.4); const t = C(cue, 't', 1.5);
@@ -1359,7 +1367,7 @@ const SCENES = {
     lineas.forEach((l, i) => { show(l); l.position.set(x - 1.4, 0.7 + i * 0.35, 0.3); });
     abejas.slice(0, 3).forEach((a, i) => vuela(a, lt, -1.6 + i * 0.3, 1.2 + i * 0.4, 0, i, 0));
     return cam(lt, d, V(0.3, 1.2, 0), 7.6, 0.8, 0, 0); },
-  esteres(lt, d, cue) { popIn(iso, lt, 0.2); iso.position.set(0, 2.5, -0.3); iso.scale.setScalar(0.6); iso.rotation.y = lt * 0.4; const f = C(cue, 'frutas', 2.5);
+  esteres(lt, d, cue) { popIn(iso, lt, 0.2); iso.position.set(-0.1, 2.2, -0.3); iso.scale.setScalar(0.6); iso.rotation.y = lt * 0.4; const f = C(cue, 'frutas', 2.5);
     [piña, manzana, pera].forEach((o, i) => { popIn(o, lt, f + i * 0.2); o.position.set(-0.9 + i * 0.9, 0.45, 0.5); o.rotation.y = lt * 0.3 + i; });
     return cam(lt, d, V(0, 1.4, 0.2), 6.8, 0.6, -0.1, 0.1); },
   frutales(lt, d, cue) { popIn(fraF, lt, 0.2); fraF.position.set(0, 0, 0.3); wobble(fraF, lt, 0.5); const p = C(cue, 'pina', 3.5); const tt = C(cue, 't', 1.5);
