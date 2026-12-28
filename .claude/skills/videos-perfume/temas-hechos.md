@@ -1,0 +1,99 @@
+# Temas ya hechos (no repetir tema ni datos)
+
+Sale de los títulos de los guiones `video/guion-*-para-grabar.md`. Al terminar una tanda, agrega los nuevos aquí.
+
+- El tablero que arruinó a un rey
+- ¿A poco se echa a perder?
+- 5 perfumes famosos que mucha gente dice que están sobrevalorados
+- Cleopatra y el perfume del antiguo Egipto
+- Colonia, Eau de Toilette, Eau de Parfum y Parfum: ¿qué cambia?
+- Cómo atrapan el olor de una flor viva
+- Cómo leer la caja de tu perfume
+- Decants y muestras: cómo probar perfumes caros sin gastar de más
+- Desodorante, antitranspirante y perfume
+- El almizcle: el olor que salía de un venado
+- El atomizador
+- El barco hundido que olía a cuero
+- El frasco de perfume más grande (de 100 ml a 10 litros)
+- El frasco de vidrio
+- El ingrediente de perfume que sale de una ballena (ámbar gris)
+- El limón con sol te puede quemar
+- El mito de las feromonas en los perfumes
+- El olor a pasto cortado es un grito de auxilio
+- El olor de una rosa
+- El olor del jazmín
+- El olor favorito del mundo (según la ciencia)
+- El olor que le ponen al gas
+- El oud: el ingrediente que nace de un árbol enfermo
+- El perfume desde cero
+- El perfume más antiguo que todavía puedes comprar
+- El perfume más caro del mundo
+- El sándalo y los contrabandistas
+- El truco antimosquitos de los gatos
+- El ámbar del perfume no es una piedra
+- Ingredientes de perfume hechos por levaduras
+- La historia de Chanel N.º 5
+- La historia de Creed Aventus
+- La molécula que algunas personas casi no pueden oler (Iso E Super)
+- La molécula que inventó el olor a mar
+- La raíz más cara del perfume
+- La vainilla: la orquídea mexicana y el niño que la cambió todo
+- Las familias de los perfumes: ¿floral, ámbar, amaderado o fresco?
+- Las tiendas que huelen a propósito (marketing olfativo)
+- Los animales con mejor olfato del mundo
+- Los ingredientes animales del perfume: castor, civeta e hyraceum
+- Los perfumes con los olores más difíciles del mundo
+- Perfume de nicho vs. de diseñador: ¿cuál es la diferencia?
+- Perfumes creados con inteligencia artificial
+- Perfumes para el calor vs. para el frío
+- Perfumes que huelen a cosas raras
+- Perfumes recargables: la tendencia que empezó hace 30 años
+- Poison: el perfume que prohibieron en restaurantes
+- Por qué con gripa la comida no sabe
+- Por qué la ropa secada al sol huele rico
+- Por qué las flores del perfume son blancas
+- Por qué los bebés huelen tan rico
+- Por qué los libros viejos huelen rico
+- Puedes rastrear olores como un perro
+- Shalimar: el perfume que nació de un accidente y una historia de amor
+- Si te pica una abeja, hueles a plátano
+- Vetiver: la raíz que detiene derrumbes
+- ¿A qué huele el espacio?
+- ¿Cuántas flores se necesitan para un perfume?
+- ¿Cuánto cuesta fabricar un perfume de diseñador?
+- ¿Cuántos olores puede distinguir tu nariz?
+- ¿Dónde ponerte el perfume para que dure más?
+- ¿En Francia usaban perfume para no bañarse?
+- ¿Es legal copiar un perfume? Clones, dupes y falsificaciones
+- ¿Frotar el perfume con tu piel puede arruinar su aroma?
+- ¿Guardar el perfume en el refri?
+- ¿Guardar perfumes en el baño los daña?
+- ¿Oler café entre perfumes 'limpia' la nariz? (mito vs ciencia)
+- ¿Perfumes de hombre y de mujer?
+- ¿Por qué Grasse es la capital del perfume?
+- ¿Por qué el 1 Million viene en un lingote? (versión nueva, estilo cómic)
+- ¿Por qué el mismo perfume huele distinto en cada persona?
+- ¿Por qué el olor a humo no te despierta?
+- ¿Por qué el perfume es tan caro?
+- ¿Por qué el perfume se siente frío?
+- ¿Por qué huele la lluvia? (y el perfume que la embotella)
+- ¿Por qué los doctores de la peste usaban máscara de pico?
+- ¿Por qué los perfumes de Jean Paul Gaultier tienen forma de torso?
+- ¿Por qué los perfumes tienen nombres en francés?
+- ¿Por qué los perfumes vienen sellados?
+- ¿Por qué se llama «colonia»? La historia del Agua de Colonia
+- ¿Por qué todos los famosos tienen su perfume?
+- ¿Por qué tu perfume huele distinto?
+- ¿Por qué tu perfume ya no huele igual? (reformulaciones)
+- ¿Por qué un olor te regresa a tu infancia?
+- ¿Puedes subir tu perfume al avión?
+- ¿Quién hace tu perfume? Las casas de fragancias y «la nariz»
+- ¿Qué es el alcohol para perfume (el famoso perfumol)?
+- ¿Qué es el fijador de perfume?
+- ¿Qué es un flanker? (Intense, Elixir, Parfum…)
+- ¿Qué pasa cuando pierdes el olfato?
+- ¿Qué pasa si…? Crea tu propio N.º 5
+- ¿Tu perfume es original o pirata? 6 señales
+- Leyenda del ajedrez y los granos de trigo
+- Historia del Chanel N°5 y su receta
+- Novela «Veneno de amor» (episodio 1, clips de Higgsfield)
