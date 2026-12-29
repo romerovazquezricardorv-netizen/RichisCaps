@@ -1,8 +1,8 @@
 # Guion para CapCut: «Lavanda y lavandín: la flor de lavar»
 
-Estilo de animación: **Lujo 2D (oscuro y dorado)** (video 5 de 5).
+Estilo de animación: **Lujo 2D dinámico (oscuro y dorado)** (video 5 de 5).
 
-Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Léelo natural, sin énfasis exagerado: las pausas salen solas de las comas, los puntos y los puntos suspensivos. Duración del video: alrededor de 1:08.
+Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Léelo natural, sin énfasis exagerado: las pausas salen solas de las comas, los puntos y los puntos suspensivos. Duración del video: alrededor de 1:06.
 
 **Pronunciación:** «700» se lee «setecientos»; «lavare» se lee «lavare». Si Nandez lo lee raro, escríbelo así en CapCut.
 

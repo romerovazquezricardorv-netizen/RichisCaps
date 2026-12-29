@@ -1,8 +1,8 @@
 # Guion para CapCut: «El pachulí y los chales falsos»
 
-Estilo de animación: **Lujo 2D (oscuro y dorado)** (video 1 de 5).
+Estilo de animación: **Lujo 2D dinámico (oscuro y dorado)** (video 1 de 5).
 
-Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Léelo natural, sin énfasis exagerado: las pausas salen solas de las comas, los puntos y los puntos suspensivos. Duración del video: alrededor de 1:09.
+Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Léelo natural, sin énfasis exagerado: las pausas salen solas de las comas, los puntos y los puntos suspensivos. Duración del video: alrededor de 1:08.
 
 **Pronunciación:** «XIX» se lee «diecinueve»; «1857» se lee «mil ochocientos cincuenta y siete»; «Paisley» se lee «Peisli»; «paisley» se lee «peisli». Si Nandez lo lee raro, escríbelo así en CapCut.
 

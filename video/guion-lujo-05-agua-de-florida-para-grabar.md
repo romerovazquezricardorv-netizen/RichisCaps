@@ -1,8 +1,8 @@
 # Guion para CapCut: «El Agua de Florida: de Nueva York a los mercados»
 
-Estilo de animación: **Lujo 2D (oscuro y dorado)** (video 4 de 5).
+Estilo de animación: **Lujo 2D dinámico (oscuro y dorado)** (video 4 de 5).
 
-Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Léelo natural, sin énfasis exagerado: las pausas salen solas de las comas, los puntos y los puntos suspensivos. Duración del video: alrededor de 1:09.
+Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Léelo natural, sin énfasis exagerado: las pausas salen solas de las comas, los puntos y los puntos suspensivos. Duración del video: alrededor de 1:08.
 
 **Pronunciación:** «1808» se lee «mil ochocientos ocho»; «XIX» se lee «diecinueve»; «Murray» se lee «Mórrei». Si Nandez lo lee raro, escríbelo así en CapCut.
 

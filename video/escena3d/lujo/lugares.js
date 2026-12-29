@@ -10,7 +10,11 @@ const sw = (lt, t0, amp = 0.12) => Math.sin((lt - t0) * 3.2) * amp * Math.exp(-M
 const bob = (t, a = 8, f = 1.4, ph = 0) => Math.sin(t * f + ph) * a;
 const C = (c, k, def) => c[k] ?? def;
 // aparece con pop y lo dibuja (atajo)
-function show(lt, t0, x, y, s, f, o = {}) { const p = pop(lt, t0, o.dur ?? 0.45, o.out ?? Infinity); if (p) place(x, y, s * p.s, o.rot ?? 0, p.a * (o.a ?? 1), f); return p; }
+function show(lt, t0, x, y, s, f, o = {}) { const p = pop(lt, t0, o.dur ?? 0.45, o.out ?? Infinity); if (!p) return p;
+  let dx = 0, dy = 0, rot = o.rot ?? 0;
+  if (DIN && !o.fijo) { const sd = x * 0.013 + 1.7, k = eOut(clamp((lt - t0) / 0.5)), sg = Math.sin(sd * 7) > 0 ? 1 : -1;
+    dy = (1 - k) * 90 + Math.sin(lt * 1.7 + sd) * 7; dx = (1 - k) * sg * 40; rot += (1 - k) * sg * 0.22 + Math.sin(lt * 1.3 + sd) * 0.018; }
+  place(x + dx, y + dy, s * p.s, rot, p.a * (o.a ?? 1), f); return p; }
 
 // ------------------------------------------------------------------ fondos de lugares
 function vgrad(y0, y1, stops) { const g = ctx.createLinearGradient(0, y0, 0, y1); stops.forEach(([k, c]) => g.addColorStop(k, c)); return g; }

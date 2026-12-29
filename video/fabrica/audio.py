@@ -93,9 +93,9 @@ def tiempos(toks, palabras, off=0.0):
     return [[w, round(t0, 3), round(t1, 3)] for w, t0, t1 in res]
 
 
-async def tts(texto, dst_mp3):
+async def tts(texto, dst_mp3, voz=VOZ):
     import edge_tts
-    c = edge_tts.Communicate(texto, VOZ[0], rate=VOZ[1], pitch=VOZ[2], boundary="WordBoundary", proxy=os.environ.get("HTTPS_PROXY"))
+    c = edge_tts.Communicate(texto, voz[0], rate=voz[1], pitch=voz[2], boundary="WordBoundary", proxy=os.environ.get("HTTPS_PROXY"))
     audio, pal = bytearray(), []
     async for ch in c.stream():
         if ch["type"] == "audio":
@@ -109,11 +109,12 @@ async def tts(texto, dst_mp3):
 def voz_provisional(M, b):
     os.makedirs(f"{b}/voz", exist_ok=True)
     bloques, t = [], 0.35
+    voz = getattr(M, 'VOZ', VOZ); pausa = getattr(M, 'PAUSA', 0.42)
     for i, (esc, tit, col, txt) in enumerate(M.BEATS):
         mp3, js = f"{b}/voz/{i:02d}.mp3", f"{b}/voz/{i:02d}.json"
-        if not (os.path.exists(mp3) and os.path.exists(js) and json.load(open(js))["txt"] == txt):
-            pal = asyncio.run(tts(para_voz(txt, M.DICHO), mp3))
-            json.dump(dict(txt=txt, pal=pal), open(js, "w"), ensure_ascii=False)
+        if not (os.path.exists(mp3) and os.path.exists(js) and json.load(open(js))["txt"] == txt and json.load(open(js)).get("voz", list(VOZ)) == list(voz)):
+            pal = asyncio.run(tts(para_voz(txt, M.DICHO), mp3, voz))
+            json.dump(dict(txt=txt, pal=pal, voz=list(voz)), open(js, "w"), ensure_ascii=False)
         pal = json.load(open(js))["pal"]
         x = rd(mp3)
         # recorta silencio inicial/final
@@ -126,7 +127,7 @@ def voz_provisional(M, b):
         ws = tiempos(dt, pal, t - a0)
         ws = [[w, a, b] for (w, _), (_, a, b) in zip(tokens(txt), ws)]
         bloques.append(dict(i=i, wav=mp3, a0=a0, t0=t, d=d, cues=cues, words=ws))
-        t += d + (0.42 if i < len(M.BEATS) - 1 else 0.9)
+        t += d + (pausa if i < len(M.BEATS) - 1 else 0.9)
     return bloques, t
 
 
@@ -210,9 +211,11 @@ def nota(f, d, v, inst):
     return marimba(f, d, v)
 
 
-def musica(total, seed=0, inst="marimba"):
+def musica(total, seed=0, inst="marimba", ritmo=False):
     hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-    bpm = {"chip": 120, "synth": 100, "pad": 84, "pluck": 108, "piano": 80}.get(inst, 104); beat = 60 / bpm
+    bpm = {"chip": 120, "synth": 100, "pad": 84, "pluck": 108, "piano": 80}.get(inst, 104)
+    if ritmo: bpm = max(bpm, 112)
+    beat = 60 / bpm
     out = np.zeros(int((total + 3) * SR))
     prog = {"synth": [(57, 60, 64), (53, 57, 60), (60, 64, 67), (55, 59, 62)], "pad": [(57, 60, 64), (53, 57, 60), (60, 64, 67), (55, 59, 62)],
             "piano": [(60, 64, 67), (57, 60, 64), (53, 57, 60), (55, 59, 62)]}.get(inst, [(60, 64, 67), (57, 60, 64), (65, 69, 72), (67, 71, 74)])
@@ -238,8 +241,22 @@ def musica(total, seed=0, inst="marimba"):
         if inst not in ("pad", "piano"):
             hh = r.normal(0, 1, int(0.04 * SR)) * np.exp(-np.arange(int(0.04 * SR)) / SR * 120) * (0.014 if inst == "chip" else 0.01)
             put(hh, t)
+        if ritmo:   # pulso: bombo, hi-hat y palmada suave para que se sienta con energía
+            if n % 2 == 0: put(bombo(), t)
+            hh = r.normal(0, 1, int(0.03 * SR)) * np.exp(-np.arange(int(0.03 * SR)) / SR * 160) * 0.012; put(hh, t + beat / 4)
+            if n % 4 == 2: put(palma(), t)
         t += beat / 2; n += 1
     return out[:int(total * SR)]
+
+
+def bombo():
+    t = np.arange(int(0.3 * SR)) / SR
+    return 0.16 * np.sin(2 * np.pi * np.cumsum(45 + 90 * np.exp(-t * 30)) / SR) * np.exp(-t * 11)
+
+
+def palma():
+    t = np.arange(int(0.15 * SR)) / SR
+    return 0.035 * np.random.default_rng(9).normal(0, 1, len(t)) * np.exp(-t * 35)
 
 
 def sfx(tipo):
@@ -270,7 +287,7 @@ def mezclar(bloques, total, M, dst, voz_wav=None):
             x = x / (np.abs(x).max() + 1e-9) * 0.85
             a = int(bl["t0"] * SR); voz[a:a + len(x)] += x[:len(voz) - a]
     voz = voz[:n]
-    mus = musica(total, inst=getattr(M, 'MUSICA', 'marimba'))
+    mus = musica(total, inst=getattr(M, 'MUSICA', 'marimba'), ritmo=getattr(M, 'RITMO', False))
     env = np.convolve((np.abs(voz) > 0.02).astype(float), np.ones(SR // 4) / (SR // 4), "same")
     mus *= 1 - 0.45 * np.clip(env * 3, 0, 1)
     fx = np.zeros(n + SR)

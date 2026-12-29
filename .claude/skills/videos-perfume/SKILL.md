@@ -62,6 +62,11 @@ va en negritas; las palabras con `{clave}` llevan un recuadro dorado). Sin títu
   (fade, push, rise, iris, sweep). Ahí también están las ilustraciones extra (barco, chal, camello, incensario,
   bergamota, taza, botella alta, velas, hierbas, alambique, jabón…) y el atajo `show(lt, t0, x, y, s, f, {out})`.
 - `VE` (lista) y `DURA` en el módulo llenan la tabla «Qué se ve» del guion para CapCut.
+- **Versión dinámica (por defecto)**: cámara viva (zoom de entrada, deriva, golpecito en cada `{cue}`, fondo con
+  paralaje), `show()` entra deslizando/girando y luego flota (`{fijo: true}` para quitarlo), subtítulos con brinco,
+  transiciones de 0.36 s (push con desenfoque, `zoom`). En el módulo: `VOZ = ('es-MX-DaliaNeural', '+5%', '+0Hz')`
+  (voz provisional por video), `PAUSA = 0.3` (silencio entre partes) y `RITMO = True` (bombo y hi-hat suaves).
+  Con +8% la voz queda corta (<1:05); +5% da 1:06–1:08.
 - Render: `fabrica/render_lujo.sh <id> 60` (≈3-5 min por video: es 2D). Ejemplos: `l01_tonka` … `l06_lavanda`.
 
 ## Física real (Rapier)

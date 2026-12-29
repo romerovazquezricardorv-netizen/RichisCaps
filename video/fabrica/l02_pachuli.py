@@ -30,5 +30,8 @@ BEATS = [
  ('final', '', 'n', 'Si tu perfume huele a tierra mojada y a chocolate{t}, quizá trae pachulí{pachuli}: el antifalsificación de hace casi doscientos años{anos}.'),
 ]
 DICHO = {'XIX': 'diecinueve', '1857': 'mil ochocientos cincuenta y siete', 'Paisley': 'Peisli', 'paisley': 'peisli'}
-DURA = '1:09'
+DURA = '1:08'
 VE = ['Taller con telas: chal de Cachemira, etiqueta «$$$», chales falsos y el olor que sale', 'Barco de vela en el mar de noche, ruta India → Europa y la hoja de pachulí', 'Atardecer en la India: planta de pachulí, menta, hojas al sol y fermentando', '«1857» y el libro del perfumista; el chal se reconoce por su olor', 'Taller francés: la planta llega a un chal y le ponen el sello «DE LA INDIA»', 'Pueblo con fábricas en Escocia y la gota gigante: paisley / cachemir', 'Fondo de los años 60 con flores y una camioneta hippie', 'Bodega de barricas: gota de aceite, reloj de arena y vino', 'Etiqueta «Indonesia», la planta y tres frascos de perfume', 'Tu perfume con tarjetas de tierra mojada y chocolate; regresa el chal']
+VOZ = ('es-MX-DaliaNeural', '+5%', '+0Hz')   # voz más ágil para la versión dinámica
+PAUSA = 0.3
+RITMO = True

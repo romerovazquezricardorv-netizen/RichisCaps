@@ -31,5 +31,8 @@ BEATS = [
  ('final', '', 'n', 'Una colonia que nació en Nueva York{t} y terminó en los mercados de Latinoamérica{mercados}. ¿Tú la has usado{usado}?'),
 ]
 DICHO = {'1808': 'mil ochocientos ocho', 'XIX': 'diecinueve', 'Murray': 'Mórrei'}
-DURA = '1:09'
+DURA = '1:08'
 VE = ['Mercado con papel picado y velas: botella alta, etiquetas «1808» y «hoy»', 'Calle de Nueva York de noche con faroles', 'Frasco europeo de lujo vs. la botella alta americana', 'Ramo de flores y frescura', 'Tarjetas de cítricos, lavanda y clavo', 'Botica antigua: perfume y remedio casero (mortero)', 'Excavación: pala, brocha y frasquitos enterrados', 'Barco de noche rumbo al Caribe, Centro y Sudamérica', 'Mercado: hierbas para limpias, velas y etiqueta «Perú»', '«+200 años»: barata, fácil de encontrar, misma botella', 'Mercado: Nueva York → Latinoamérica y burbuja de comentario']
+VOZ = ('es-MX-DaliaNeural', '+5%', '+0Hz')   # voz más ágil para la versión dinámica
+PAUSA = 0.3
+RITMO = True

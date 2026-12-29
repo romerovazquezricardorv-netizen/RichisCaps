@@ -251,7 +251,7 @@ function captions(t) {
   const y0 = CAP.y - (lines.length - 1) * CAP.size * CAP.lh / 2;
   lines.forEach((ln, li) => { const tot = ln.reduce((a, b) => a + b.wd, 0) + sp * (ln.length - 1); let x = W / 2 - tot / 2; const y = y0 + li * CAP.size * CAP.lh;
     for (const { w, wd } of ln) { const p = clamp((t - w.s + 0.05) / 0.16); if (p > 0) { const cur = t >= w.s - 0.02 && t < Math.max(w.e, w.s + 0.18) + 0.06;
-        ctx.save(); ctx.globalAlpha = p; ctx.translate(x, y + (1 - eOut(p)) * 16);
+        ctx.save(); ctx.globalAlpha = p; ctx.translate(x, y + (1 - eOut(p)) * (DIN ? 34 : 16)); if (DIN) { const q = back(clamp((t - w.s + 0.05) / 0.22), 3); const sc = lerp(0.6, 1, q); ctx.translate(wd / 2, -CAP.size * 0.3); ctx.scale(sc, sc); ctx.translate(-wd / 2, CAP.size * 0.3); }
         ctx.font = `${cur ? 800 : 600} ${CAP.size}px Inter`; const real = ctx.measureText(w.w).width; const dx = (wd - real) / 2;
         if (w.key && cur) { ctx.save(); ctx.globalAlpha = p * 0.9; rr(dx - 12, -CAP.size * 0.86, real + 24, CAP.size * 1.12, 12); ctx.fillStyle = 'rgba(40,26,10,0.55)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = rgba(GOLD[1], 0.9); ctx.stroke(); ctx.restore(); }
         shadow(18, 4, 0.75); ctx.fillStyle = cur ? WHITE : 'rgba(236,228,214,0.78)'; ctx.fillText(w.w, dx, 0); ctx.restore(); }
@@ -260,13 +260,24 @@ function captions(t) {
 
 // ------------------------------------------------------------------ bucle principal
 const SCENES = {};
-const TR = 0.45;
+const DIN = timeline.dinamico !== false;   // versión con más movimiento (cámara, entradas, transiciones)
+const TR = DIN ? 0.36 : 0.45;
 function beatIdx(t) { const B = timeline.beats; for (let i = 0; i < B.length; i++) if (t < B[i].end || i === B.length - 1) return i; }
 function cuesOf(b) { const c = {}; for (const [k, v] of Object.entries(b.cues || {})) c[k] = v - b.start; return c; }
+// cámara viva: entra con zoom, se mueve sola y da un golpecito con cada palabra clave
+function camara(i, lt, b) { const d = Math.max(1, b.end - b.start); const dir = i % 2 ? 1 : -1;
+  const ent = 1 - eOut(clamp(lt / 0.75)); let kick = 0;
+  for (const c of Object.values(b.cues || {})) { const dt = lt - (c - b.start); if (dt > 0 && dt < 0.6) kick += Math.sin(Math.min(1, dt / 0.08) * Math.PI / 2) * Math.exp(-dt * 7); }
+  const kz = DIN ? 0.028 * Math.min(1.4, kick) : 0;
+  const z = 1 + (DIN ? 0.13 * ent + 0.06 * clamp(lt / d) : 0.035 * clamp(lt / d)) + kz;
+  const px = DIN ? dir * (lerp(-28, 28, clamp(lt / d)) + Math.sin(lt * 0.9 + i) * 10) : 0, py = DIN ? Math.cos(lt * 0.7 + i * 2) * 10 + ent * 40 : 0;
+  return { z, bz: DIN ? 1.06 + 0.04 * clamp(lt / d) + ent * 0.05 : 1, px, py, r: DIN ? dir * (0.012 * ent + Math.sin(lt * 0.5 + i) * 0.004) : 0 }; }
 function drawBeat(i, t, c2) { const b = timeline.beats[i]; const lt = t - b.start; const prev = ctx; ctx = c2; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   const f = SCENES[b.scene]; let r = {}; const tint = TINTS[(f && f.tint) || 'morado'];
-  background(t, tint, (f && f.rays) || 0, f && f.place);
-  const z = 1 + 0.035 * clamp(lt / Math.max(1, b.end - b.start)); ctx.save(); ctx.translate(W / 2, H * 0.58); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.58);
+  const cam = camara(i, lt, b);
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(cam.bz, cam.bz); ctx.translate(-W / 2 - cam.px * 0.35, -H / 2 - cam.py * 0.35);
+  background(t, tint, (f && f.rays) || 0, f && f.place); ctx.restore();
+  ctx.save(); ctx.translate(W / 2, H * 0.58); ctx.rotate(cam.r); ctx.scale(cam.z, cam.z); ctx.translate(-W / 2 - cam.px, -H * 0.58 - cam.py);
   if (f) r = f(lt, b.end - b.start, cuesOf(b), t) || {}; ctx.restore(); ctx = prev; return r; }
 
 window.renderAt = t => {
@@ -275,7 +286,10 @@ window.renderAt = t => {
   if (i > 0 && lt < TR) { const k = ease(lt / TR);
     drawBeat(i - 1, t, tmpA.getContext('2d')); drawBeat(i, t, tmpB.getContext('2d'));
     const kind = (SCENES[b.scene] && SCENES[b.scene].tr) || 'fade'; ctx.globalAlpha = 1;
-    if (kind === 'push') { ctx.drawImage(tmpA, -k * W, 0); ctx.drawImage(tmpB, (1 - k) * W, 0); }
+    if (kind === 'push') { const v = DIN ? Math.sin(k * Math.PI) * 90 : 0; const n = DIN ? 4 : 1;
+      for (let j = 0; j < n; j++) { ctx.globalAlpha = j ? 0.22 : 1; const o = j * v / n; ctx.drawImage(tmpA, -k * W + o, 0); ctx.drawImage(tmpB, (1 - k) * W + o, 0); } ctx.globalAlpha = 1; }
+    else if (kind === 'zoom' || (DIN && kind === 'fade')) { ctx.save(); ctx.translate(W / 2, H * 0.55); const sa = 1 + k * 0.6; ctx.scale(sa, sa); ctx.globalAlpha = 1; ctx.drawImage(tmpA, -W / 2, -H * 0.55); ctx.restore();
+      ctx.save(); ctx.globalAlpha = clamp(k * 1.8); ctx.translate(W / 2, H * 0.55); const sb = lerp(0.7, 1, eOut(k)); ctx.scale(sb, sb); ctx.drawImage(tmpB, -W / 2, -H * 0.55); ctx.restore(); }
     else if (kind === 'rise') { ctx.drawImage(tmpA, 0, -k * H * 0.25); ctx.save(); ctx.globalAlpha = clamp(k * 1.6); ctx.drawImage(tmpB, 0, (1 - k) * H * 0.5); ctx.restore(); }
     else if (kind === 'iris') { ctx.drawImage(tmpA, 0, 0); ctx.save(); ctx.beginPath(); ctx.arc(W / 2, H * 0.55, k * 1250, 0, 7); ctx.clip(); ctx.drawImage(tmpB, 0, 0); ctx.restore();
       ctx.save(); ctx.lineWidth = 8; ctx.strokeStyle = rgba(GOLD[1], 1 - k); ctx.beginPath(); ctx.arc(W / 2, H * 0.55, k * 1250, 0, 7); ctx.stroke(); ctx.restore(); }
@@ -300,7 +314,11 @@ const sw = (lt, t0, amp = 0.12) => Math.sin((lt - t0) * 3.2) * amp * Math.exp(-M
 const bob = (t, a = 8, f = 1.4, ph = 0) => Math.sin(t * f + ph) * a;
 const C = (c, k, def) => c[k] ?? def;
 // aparece con pop y lo dibuja (atajo)
-function show(lt, t0, x, y, s, f, o = {}) { const p = pop(lt, t0, o.dur ?? 0.45, o.out ?? Infinity); if (p) place(x, y, s * p.s, o.rot ?? 0, p.a * (o.a ?? 1), f); return p; }
+function show(lt, t0, x, y, s, f, o = {}) { const p = pop(lt, t0, o.dur ?? 0.45, o.out ?? Infinity); if (!p) return p;
+  let dx = 0, dy = 0, rot = o.rot ?? 0;
+  if (DIN && !o.fijo) { const sd = x * 0.013 + 1.7, k = eOut(clamp((lt - t0) / 0.5)), sg = Math.sin(sd * 7) > 0 ? 1 : -1;
+    dy = (1 - k) * 90 + Math.sin(lt * 1.7 + sd) * 7; dx = (1 - k) * sg * 40; rot += (1 - k) * sg * 0.22 + Math.sin(lt * 1.3 + sd) * 0.018; }
+  place(x + dx, y + dy, s * p.s, rot, p.a * (o.a ?? 1), f); return p; }
 
 // ------------------------------------------------------------------ fondos de lugares
 function vgrad(y0, y1, stops) { const g = ctx.createLinearGradient(0, y0, 0, y1); stops.forEach(([k, c]) => g.addColorStop(k, c)); return g; }

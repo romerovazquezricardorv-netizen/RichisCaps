@@ -1,8 +1,8 @@
 # Guion para CapCut: «La bergamota: el cítrico que abre tus perfumes»
 
-Estilo de animación: **Lujo 2D (oscuro y dorado)** (video 3 de 5).
+Estilo de animación: **Lujo 2D dinámico (oscuro y dorado)** (video 3 de 5).
 
-Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Léelo natural, sin énfasis exagerado: las pausas salen solas de las comas, los puntos y los puntos suspensivos. Duración del video: alrededor de 1:08.
+Pega el **texto corrido** en CapCut (Texto → Texto a voz → Nandez). Léelo natural, sin énfasis exagerado: las pausas salen solas de las comas, los puntos y los puntos suspensivos. Duración del video: alrededor de 1:07.
 
 **Pronunciación:** «Earl» se lee «Erl»; «Grey» se lee «Grei». Si Nandez lo lee raro, escríbelo así en CapCut.
 
