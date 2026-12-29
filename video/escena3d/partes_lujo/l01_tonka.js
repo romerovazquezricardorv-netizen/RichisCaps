@@ -1,13 +1,5 @@
 // ================================================================== EL HABA PROHIBIDA QUE ESTÁ EN TU PERFUME (estilo lujo)
-// kf: valor que cambia en cada momento clave (se mueve suave durante `dur` segundos desde ese momento)
-function kf(lt, keys, dur = 0.6) { let v = keys[0][1];
-  for (let i = 1; i < keys.length; i++) { const [t0, nv] = keys[i]; if (t0 == null || !Number.isFinite(t0)) continue; const k = ease((lt - t0) / dur); if (k <= 0) break;
-    v = Array.isArray(v) ? v.map((x, j) => lerp(x, nv[j], k)) : lerp(v, nv, k); }
-  return v; }
-const S = (tint, rays, fn) => Object.assign(fn, { tint, rays });
-const sw = (lt, t0, amp = 0.12) => Math.sin((lt - t0) * 3.2) * amp * Math.exp(-Math.max(0, lt - t0) * 1.2);   // balanceo que se calma
-const bob = (t, a = 8, f = 1.4, ph = 0) => Math.sin(t * f + ph) * a;
-const C = (c, k, def) => c[k] ?? def;
+// (las ayudas kf, S, sw, bob y C viven en lujo/lugares.js)
 
 SCENES.gancho = S('morado', 0.5, (lt, d, c, t) => {
   const tp = C(c, 'perfume', d - 0.8); const sal = at(lt, tp - 0.6, 0.4);

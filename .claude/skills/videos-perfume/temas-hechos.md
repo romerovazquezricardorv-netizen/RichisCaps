@@ -98,3 +98,8 @@ Sale de los títulos de los guiones `video/guion-*-para-grabar.md`. Al terminar 
 - Historia del Chanel N°5 y su receta
 - Novela «Veneno de amor» (episodio 1, clips de Higgsfield)
 - El haba prohibida que está en tu perfume (haba tonka, cumarina, Fougère Royale, FDA 1954, canela cassia)
+- El pachulí y los chales falsos (Cachemira, Piesse 1857, Paisley/cachemir, hippies, Indonesia)
+- Las lágrimas del desierto: el incienso (olíbano, Boswellia, Omán, Ruta del Incienso, UNESCO)
+- La bergamota: el cítrico que abre tus perfumes (Calabria, Earl Grey, cáscara)
+- El Agua de Florida: de Nueva York a los mercados (1808, Murray, limpias)
+- Lavanda y lavandín: la flor de lavar (lavare, Provenza, híbrido por esquejes)

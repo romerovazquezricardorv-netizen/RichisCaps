@@ -56,7 +56,13 @@ va en negritas; las palabras con `{clave}` llevan un recuadro dorado). Sin títu
 - Escena `escena3d/partes_lujo/<id>.js`: `SCENES.<escena> = S(tinte, rayos, (lt, d, c, t) => {...})`, con `pop`, `place`,
   `kf` (posiciones por momento clave), `chip`, `text` y las ilustraciones `IL.*` de `escena3d/lujo/base.js`
   (frasco, haba, molécula, matraz, balanza, caja con ingredientes, lupa, etiqueta de precio, tarjetas…).
-- Render: `fabrica/render_lujo.sh <id> 60` (≈3 min por video: es 2D). Ejemplo: `l01_tonka`.
+- **No repetir el mismo look**: cada video cambia de fondos y lugares. `S(tinte, rayos, fn, { place, tr })` acepta un
+  lugar de `escena3d/lujo/lugares.js` (mar, puerto, india, taller, escocia, sesenta, bodega, desierto, caravana, templo,
+  costa, huerto, cocina, calle, excavacion, mercado, campo, montana, banos, destileria) y una transición de entrada
+  (fade, push, rise, iris, sweep). Ahí también están las ilustraciones extra (barco, chal, camello, incensario,
+  bergamota, taza, botella alta, velas, hierbas, alambique, jabón…) y el atajo `show(lt, t0, x, y, s, f, {out})`.
+- `VE` (lista) y `DURA` en el módulo llenan la tabla «Qué se ve» del guion para CapCut.
+- Render: `fabrica/render_lujo.sh <id> 60` (≈3-5 min por video: es 2D). Ejemplos: `l01_tonka` … `l06_lavanda`.
 
 ## Física real (Rapier)
 

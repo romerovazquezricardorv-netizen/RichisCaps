@@ -51,15 +51,16 @@ function place(x, y, s, rot, a, f) { if (a <= 0 || s <= 0) return; ctx.save(); c
 const BOKEH = (() => { const r = rng(17), o = []; for (let i = 0; i < 46; i++) o.push({ x: r() * W, y: r() * H, r: 18 + r() * 70, a: 0.05 + r() * 0.16, sp: 6 + r() * 16, ph: r() * 7, z: r() }); return o; })();
 const GRAIN = off(W, H, (x) => { const r = rng(5); for (let i = 0; i < 26000; i++) { x.fillStyle = r() < 0.5 ? `rgba(255,255,255,${0.012 + r() * 0.02})` : `rgba(0,0,0,${0.03 + r() * 0.04})`; x.fillRect(r() * W, r() * H, 2, 2); } });
 const VIGN = off(W, H, (x) => { const g = x.createRadialGradient(W / 2, H * 0.48, 300, W / 2, H * 0.48, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.78)'); x.fillStyle = g; x.fillRect(0, 0, W, H); });
-function background(t, tint, rays = 0) {
+function background(t, tint, rays = 0, place = null) {
   const [top, bot, bk] = tint;
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, top); g.addColorStop(0.55, mix(top, bot, 0.6)); g.addColorStop(1, bot);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const gl = ctx.createRadialGradient(W / 2, H * 0.55, 0, W / 2, H * 0.55, 760); gl.addColorStop(0, rgba(bk, 0.16)); gl.addColorStop(1, rgba(bk, 0)); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+  const bm = place ? 0.5 : 1; if (place && typeof PLACES !== 'undefined' && PLACES[place]) { ctx.save(); PLACES[place](t, tint); ctx.restore(); }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const b of BOKEH) { const y = ((b.y - t * b.sp) % (H + 200) + H + 200) % (H + 200) - 100; const x = b.x + Math.sin(t * 0.3 + b.ph) * 30;
     const tw = 0.75 + 0.25 * Math.sin(t * 0.8 + b.ph * 3);
-    const rg = ctx.createRadialGradient(x, y, b.r * 0.55, x, y, b.r); rg.addColorStop(0, rgba(bk, b.a * tw)); rg.addColorStop(0.85, rgba(bk, b.a * tw * 0.8)); rg.addColorStop(1, rgba(bk, 0));
+    const rg = ctx.createRadialGradient(x, y, b.r * 0.55, x, y, b.r); rg.addColorStop(0, rgba(bk, b.a * tw * bm)); rg.addColorStop(0.85, rgba(bk, b.a * tw * 0.8 * bm)); rg.addColorStop(1, rgba(bk, 0));
     ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, b.r, 0, 7); ctx.fill(); }
   if (rays > 0) { for (let i = 0; i < 3; i++) { const x0 = 220 + i * 260 + Math.sin(t * 0.2 + i) * 40; const a = rays * (0.07 + 0.04 * Math.sin(t * 0.5 + i * 2));
       const lg = ctx.createLinearGradient(x0, 0, x0 + 300, H * 0.8); lg.addColorStop(0, rgba(bk, a)); lg.addColorStop(1, rgba(bk, 0));
@@ -258,12 +259,12 @@ function captions(t) {
 
 // ------------------------------------------------------------------ bucle principal
 const SCENES = {};
-const TR = 0.4;
+const TR = 0.45;
 function beatIdx(t) { const B = timeline.beats; for (let i = 0; i < B.length; i++) if (t < B[i].end || i === B.length - 1) return i; }
 function cuesOf(b) { const c = {}; for (const [k, v] of Object.entries(b.cues || {})) c[k] = v - b.start; return c; }
 function drawBeat(i, t, c2) { const b = timeline.beats[i]; const lt = t - b.start; const prev = ctx; ctx = c2; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   const f = SCENES[b.scene]; let r = {}; const tint = TINTS[(f && f.tint) || 'morado'];
-  background(t, tint, (f && f.rays) || 0);
+  background(t, tint, (f && f.rays) || 0, f && f.place);
   const z = 1 + 0.035 * clamp(lt / Math.max(1, b.end - b.start)); ctx.save(); ctx.translate(W / 2, H * 0.58); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.58);
   if (f) r = f(lt, b.end - b.start, cuesOf(b), t) || {}; ctx.restore(); ctx = prev; return r; }
 
@@ -272,8 +273,15 @@ window.renderAt = t => {
   const i = beatIdx(t); const b = timeline.beats[i]; const lt = t - b.start;
   if (i > 0 && lt < TR) { const k = ease(lt / TR);
     drawBeat(i - 1, t, tmpA.getContext('2d')); drawBeat(i, t, tmpB.getContext('2d'));
-    ctx.globalAlpha = 1; ctx.drawImage(tmpA, 0, 0);
-    ctx.save(); ctx.globalAlpha = k; const s = lerp(1.06, 1, k); ctx.translate(W / 2, H / 2); ctx.scale(s, s); ctx.drawImage(tmpB, -W / 2, -H / 2); ctx.restore(); }
+    const kind = (SCENES[b.scene] && SCENES[b.scene].tr) || 'fade'; ctx.globalAlpha = 1;
+    if (kind === 'push') { ctx.drawImage(tmpA, -k * W, 0); ctx.drawImage(tmpB, (1 - k) * W, 0); }
+    else if (kind === 'rise') { ctx.drawImage(tmpA, 0, -k * H * 0.25); ctx.save(); ctx.globalAlpha = clamp(k * 1.6); ctx.drawImage(tmpB, 0, (1 - k) * H * 0.5); ctx.restore(); }
+    else if (kind === 'iris') { ctx.drawImage(tmpA, 0, 0); ctx.save(); ctx.beginPath(); ctx.arc(W / 2, H * 0.55, k * 1250, 0, 7); ctx.clip(); ctx.drawImage(tmpB, 0, 0); ctx.restore();
+      ctx.save(); ctx.lineWidth = 8; ctx.strokeStyle = rgba(GOLD[1], 1 - k); ctx.beginPath(); ctx.arc(W / 2, H * 0.55, k * 1250, 0, 7); ctx.stroke(); ctx.restore(); }
+    else if (kind === 'sweep') { ctx.drawImage(tmpA, 0, 0); const x = lerp(-500, W + 500, k); ctx.save(); ctx.beginPath(); ctx.moveTo(-600, 0); ctx.lineTo(x + 250, 0); ctx.lineTo(x - 250, H); ctx.lineTo(-600, H); ctx.closePath(); ctx.clip(); ctx.drawImage(tmpB, 0, 0); ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(x - 120, 0, x + 120, 0); g.addColorStop(0, 'rgba(255,210,120,0)'); g.addColorStop(0.5, 'rgba(255,210,120,0.45)'); g.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(x + 130, 0); ctx.lineTo(x + 370, 0); ctx.lineTo(x - 130, H); ctx.lineTo(x - 370, H); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    else { ctx.drawImage(tmpA, 0, 0); ctx.save(); ctx.globalAlpha = k; const s = lerp(1.06, 1, k); ctx.translate(W / 2, H / 2); ctx.scale(s, s); ctx.drawImage(tmpB, -W / 2, -H / 2); ctx.restore(); } }
   else { drawBeat(i, t, tmpB.getContext('2d')); ctx.drawImage(tmpB, 0, 0); }
   ctx.globalAlpha = 1; ctx.drawImage(VIGN, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(GRAIN, 0, 0);
   captions(t);
