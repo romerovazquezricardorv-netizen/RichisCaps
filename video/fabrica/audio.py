@@ -67,6 +67,32 @@ def emparejar(toks, palabras):
     return cues
 
 
+def tiempos(toks, palabras, off=0.0):
+    """Tiempo de CADA palabra del texto (para subtítulos palabra por palabra): [[palabra, t0, t1]].
+    Las que no empatan se interpolan entre sus vecinas."""
+    res, j = [], 0
+    for w, _ in toks:
+        nw, hit = norm(w), None
+        if nw:
+            for jj in range(j, min(j + 6, len(palabras))):
+                pw = norm(palabras[jj][0])
+                if pw and (pw == nw or pw.startswith(nw[:4]) or nw.startswith(pw[:4])):
+                    hit = jj; break
+        if hit is not None:
+            j = hit + 1; res.append([w, palabras[hit][1] + off, palabras[hit][2] + off])
+        else:
+            res.append([w, None, None])
+    n = len(res)
+    for i in range(n):
+        if res[i][1] is None:
+            a = next((res[k][2] for k in range(i - 1, -1, -1) if res[k][1] is not None), None)
+            b = next((res[k][1] for k in range(i + 1, n) if res[k][1] is not None), None)
+            a = a if a is not None else (b - 0.3 if b is not None else off)
+            b = b if b is not None else a + 0.3
+            res[i][1], res[i][2] = a, max(a + 0.05, b)
+    return [[w, round(t0, 3), round(t1, 3)] for w, t0, t1 in res]
+
+
 async def tts(texto, dst_mp3):
     import edge_tts
     c = edge_tts.Communicate(texto, VOZ[0], rate=VOZ[1], pitch=VOZ[2], boundary="WordBoundary", proxy=os.environ.get("HTTPS_PROXY"))
@@ -95,7 +121,11 @@ def voz_provisional(M, b):
         a0, a1 = (nz[0] / SR, nz[-1] / SR) if len(nz) else (0, len(x) / SR)
         d = a1 - a0
         cues = {k: round(t + v - a0, 3) for k, v in emparejar(tokens(txt), pal).items()}
-        bloques.append(dict(i=i, wav=mp3, a0=a0, t0=t, d=d, cues=cues))
+        # la voz dice los números con letra (DICHO); se empareja contra el texto dicho y se muestra el escrito
+        dt = tokens(para_voz(txt, M.DICHO)) if len(para_voz(txt, M.DICHO).split()) == len(txt.split()) else tokens(txt)
+        ws = tiempos(dt, pal, t - a0)
+        ws = [[w, a, b] for (w, _), (_, a, b) in zip(tokens(txt), ws)]
+        bloques.append(dict(i=i, wav=mp3, a0=a0, t0=t, d=d, cues=cues, words=ws))
         t += d + (0.42 if i < len(M.BEATS) - 1 else 0.9)
     return bloques, t
 
@@ -150,6 +180,9 @@ def voz_externa(M, b, src):
         t0 = ini.get(f"{i}:__ini", bloques[-1]["t0"] + 2 if bloques else 0.2) - 0.08
         c = {k.split(":", 1)[1]: v for k, v in cues.items() if k.startswith(f"{i}:")}
         bloques.append(dict(i=i, wav=None, t0=max(0, t0), cues=c))
+    ws_all = tiempos([(w, None) for w, _ in toks_all], pal)
+    for bl in bloques:
+        bl["words"] = [ws_all[n] for n in range(len(ws_all)) if owner[n] == bl["i"]]
     for i, bl in enumerate(bloques):
         bl["d"] = (bloques[i + 1]["t0"] if i + 1 < len(bloques) else total) - bl["t0"]
     return bloques, total + 0.6, wav
@@ -265,7 +298,7 @@ def main():
     for bl, (esc, tit, col, txt) in zip(bloques, M.BEATS):
         t0 = bl["t0"] - (0.12 if bl["i"] else bl["t0"])
         beats.append(dict(scene=esc, title=tit, color=col, start=round(t0, 3), titleAt=round(bl["cues"].get("t", bl["t0"] + 0.1), 3),
-                          cues={k: round(v, 3) for k, v in bl["cues"].items()}, text=limpio(txt)))
+                          cues={k: round(v, 3) for k, v in bl["cues"].items()}, text=limpio(txt), words=bl.get("words", [])))
     for i in range(len(beats)):
         beats[i]["end"] = beats[i + 1]["start"] if i + 1 < len(beats) else round(total, 3)
     json.dump(dict(total=round(total, 3), beats=beats), open(f"{b}/timeline.json", "w"), ensure_ascii=False, indent=1)

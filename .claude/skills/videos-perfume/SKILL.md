@@ -47,6 +47,17 @@ Todo vive en `video/`. Los videos terminados se guardan en `video/*.mp4`, junto 
    cues; luego se vuelve a renderizar a 1080p/60 fps.
 9. Commit y push a la rama de trabajo (los mp4 sí se guardan en git).
 
+## Estilo «lujo» (2D oscuro y dorado, el que le gustó del video de referencia)
+
+Ilustración vectorial con degradados, fondo oscuro con bokeh y rayos de luz (tintes: morado, oro, verde, azul, rojo,
+cafe, noche), objetos que aparecen al decir cada palabra clave, y subtítulos arriba palabra por palabra (la que se dice
+va en negritas; las palabras con `{clave}` llevan un recuadro dorado). Sin títulos por beat (deja el título vacío).
+- Módulo `fabrica/l<NN>_<tema>.py` con `ESCENA = "lujo_l<NN>_<tema>.js"`; `audio.py` ya guarda el tiempo de cada palabra.
+- Escena `escena3d/partes_lujo/<id>.js`: `SCENES.<escena> = S(tinte, rayos, (lt, d, c, t) => {...})`, con `pop`, `place`,
+  `kf` (posiciones por momento clave), `chip`, `text` y las ilustraciones `IL.*` de `escena3d/lujo/base.js`
+  (frasco, haba, molécula, matraz, balanza, caja con ingredientes, lupa, etiqueta de precio, tarjetas…).
+- Render: `fabrica/render_lujo.sh <id> 60` (≈3 min por video: es 2D). Ejemplo: `l01_tonka`.
+
 ## Física real (Rapier)
 
 `escena3d/est/fisica3d.js` (incluido en el estilo escultura) da caídas, rebotes, fricción y choques
