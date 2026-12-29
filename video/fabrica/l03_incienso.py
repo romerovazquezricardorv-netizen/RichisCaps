@@ -34,6 +34,5 @@ BEATS = [
 DICHO = {'UNESCO': 'unesco', 'Boswellia': 'Bosuélia'}
 DURA = '1:07'
 VE = ['Desierto de noche: lágrimas de resina = monedas de oro; etiqueta «Omán»', 'Árbol Boswellia entre montañas y piedras', 'Tronco de cerca: el corte, la savia blanca y las «lágrimas»', 'Calendario, canasta de resina y escala de colores: «oro blanco»', 'Caravana de camellos y la Ruta del Incienso hasta el Mediterráneo', 'Puerto de noche, tarjetas de árboles/oasis/puertos y medalla UNESCO', 'Templo con velas: oro, incienso y mirra; luego el incensario', 'Frasco de olíbano con tarjetas de limón, pino e iglesia', 'Árbol con demasiados cortes, señal de alerta y palomita', 'Incensario en el desierto y una lágrima que brilla']
-VOZ = ('es-MX-DaliaNeural', '+5%', '+0Hz')   # voz más ágil para la versión dinámica
 PAUSA = 0.3
 RITMO = True

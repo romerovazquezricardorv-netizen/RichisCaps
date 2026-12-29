@@ -32,8 +32,7 @@ BEATS = [
  ('final', '', 'n', 'Así que si tu detergente huele a lavanda{t}, lo más probable es que sea lavandín{lavandin}... la lavanda que nace de un esqueje{esqueje}.'),
 ]
 DICHO = {'700': 'setecientos', 'lavare': 'lavare'}
-DURA = '1:06'
+DURA = '1:07'
 VE = ['Mata de lavanda, tina con agua y la palabra «lavar»', 'Baños antiguos: «lavare», tina y camisa limpia', 'Campos de Provenza al atardecer', 'Calendario JUN → JUL y una cámara de turista', 'Montañas: la lavanda verdadera sube arriba de la línea de 700 m', 'Verdadera + espliego = lavandín', 'Semilla tachada, tijeras y plantas iguales «como clones»', 'Gotas de aceite: lavandín (mucho) vs. verdadera (fina y cara)', 'Destilería: sol, lavanda y alambique con vapor', 'Jabón, detergente, vela, poste de barbería y haba tonka', 'Detergente en el campo de lavanda: «lavandín»']
-VOZ = ('es-MX-DaliaNeural', '+5%', '+0Hz')   # voz más ágil para la versión dinámica
 PAUSA = 0.3
 RITMO = True

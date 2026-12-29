@@ -35,6 +35,5 @@ BEATS = [
 DICHO = {'Earl': 'Erl', 'Grey': 'Grei'}
 DURA = '1:07'
 VE = ['Costa italiana al atardecer: frascos y la bergamota', 'La fruta de cerca: «¿naranja verde?», «agria y amarga»', '«80 %» y la bota de Italia con Reggio Calabria marcado', 'Costa: tarjetas de mar, sol y clima suave; medalla «microclima»; otros países', 'Cocina de azulejos: media bergamota, lupa sobre la cáscara y gotitas', 'Taza de té Earl Grey y una gota de aceite de bergamota', 'Tarjetas: Bérgamo (Italia) o «pera del señor»', 'Huerto de cítricos: calendario NOV → MAR y canasta', 'Mermelada, dulces y licor de bergamota', 'Frasco con aroma fresco, tarjetas de limón y flor', 'Atardecer en la costa con el frasco y la bergamota']
-VOZ = ('es-MX-DaliaNeural', '+5%', '+0Hz')   # voz más ágil para la versión dinámica
 PAUSA = 0.3
 RITMO = True
